@@ -10,7 +10,7 @@
     "clusters"
   ],
   "license": "BSD-2-Clause",
-  "packageManager": "pnpm@12.4.2",
+  "packageManager": "pnpm@12.15.0",
   "engines": {
     "node": ">=22.0.0"
   },
@@ -26,7 +26,7 @@
     "safeclean": "pnpm -r run safeclean && pnpm clean"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.2",
+    "@biomejs/biome": "^2.6.3",
     "@types/node": "^24.19.2",
     "env-cmd": "^11.0.0",
     "rimraf": "^6.1.3",
