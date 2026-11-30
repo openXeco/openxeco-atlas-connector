@@ -6,7 +6,10 @@ import { getClusterByID } from '@/actions/atlas/utils/atlas-clusters.js'
 import { AtlasApiError } from '@/actions/atlas/utils/atlas-api-error.js'
 import { toClusterInputFromEntity } from '@/actions/atlas/utils/transformers.js'
 import { getEntity } from '@/actions/entities/get-entity.js'
-import { canEntityBePushed, markEntityAsPendingPush } from '@/actions/entities/common.js'
+import {
+  canEntityBePushed as canEntityBePushedMock,
+  markEntityAsPendingPush as markEntityAsPendingPushMock,
+} from '@/actions/entities/test-support/fakes.js'
 import { createSyncLog } from '@/actions/atlas/internal/create-sync-log.js'
 import { finalizeEntitySyncFailure, finalizeEntitySyncSuccess } from '@/actions/atlas/internal/finalize-entity-sync.js'
 import { makeAtlasClient, makeDb, makeLogger } from '@/actions/atlas/test-support/fakes.js'
@@ -28,10 +31,7 @@ vi.mock('@/actions/entities/get-entity.js', () => ({
   getEntity: vi.fn(),
 }))
 
-vi.mock('@/actions/entities/common.js', () => ({
-  canEntityBePushed: vi.fn(),
-  markEntityAsPendingPush: vi.fn(),
-}))
+vi.mock('@/actions/entities/common.js', () => import('@/actions/entities/test-support/fakes.js'))
 
 vi.mock('@/actions/atlas/internal/create-sync-log.js', () => ({
   createSyncLog: vi.fn(),
@@ -42,14 +42,12 @@ vi.mock('@/actions/atlas/internal/finalize-entity-sync.js', () => ({
   finalizeEntitySyncSuccess: vi.fn(),
 }))
 
-const canEntityBePushedMock = vi.mocked(canEntityBePushed)
 const createRemoteEntityMock = vi.mocked(createRemoteEntity)
 const createSyncLogMock = vi.mocked(createSyncLog)
 const finalizeEntitySyncFailureMock = vi.mocked(finalizeEntitySyncFailure)
 const finalizeEntitySyncSuccessMock = vi.mocked(finalizeEntitySyncSuccess)
 const getClusterByIDMock = vi.mocked(getClusterByID)
 const getEntityMock = vi.mocked(getEntity)
-const markEntityAsPendingPushMock = vi.mocked(markEntityAsPendingPush)
 const toClusterInputFromEntityMock = vi.mocked(toClusterInputFromEntity)
 
 const atlasClient = makeAtlasClient().client

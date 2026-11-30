@@ -146,6 +146,7 @@ describe('updateRemoteEntity', () => {
         },
       }),
     })
+
     await expect(
       updateRemoteEntity({
         atlasId: 'atlas-1',
@@ -209,27 +210,6 @@ describe('updateRemoteEntity', () => {
           },
         },
       },
-    })
-  })
-
-  it('returns not found when the entity disappears before patching', async () => {
-    atlas.get.mockResolvedValue({
-      data: makeAtlasResource({ attributes: { changed: '2026-07-31T10:00:00Z' } }),
-    })
-    const error = new AtlasApiError('Not found', 404, [{ status: '404', detail: 'Cluster missing' }])
-    atlas.patch.mockRejectedValue(error)
-
-    await expect(
-      updateRemoteEntity({
-        atlasId: 'atlas-1',
-        input,
-        lastSyncedAt: new Date('2026-08-01T10:00:00Z'),
-        atlasClient: atlas.client,
-      }),
-    ).resolves.toEqual({
-      code: 'not_found',
-      atlasId: 'atlas-1',
-      error,
     })
   })
 

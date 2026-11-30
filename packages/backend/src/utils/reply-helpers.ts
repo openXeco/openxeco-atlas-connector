@@ -27,12 +27,18 @@ export const getReplyFromZodError = (error: z.ZodError, { additionalPayload }: G
 
 export const getReplyFromActionError = (actionError: TActionError, replyArgs?: GetErrorReplyArgs) => {
   if (actionError.code === 'validation' && actionError.error instanceof z.ZodError) {
-    return getReplyFromZodError(actionError.error, replyArgs)
+    return getReplyFromZodError(actionError.error, {
+      ...replyArgs,
+      additionalPayload: { ...actionError.additionalPayload, ...replyArgs?.additionalPayload },
+    })
   }
   return getErrorReply({
     type: actionError.code,
     message: actionError.message,
-    additionalPayload: replyArgs?.additionalPayload,
+    additionalPayload: {
+      ...(actionError.code === 'validation' ? actionError.additionalPayload : undefined),
+      ...replyArgs?.additionalPayload,
+    },
   })
 }
 
@@ -48,7 +54,7 @@ export const handleRouteError = (error: unknown, reply: FastifyReply, logger: Fa
   }
 
   if (error instanceof ActionError) {
-    replyPayload = getReplyFromActionError(error)
+    replyPayload = getReplyFromActionError(error.details)
   }
 
   if (!replyPayload) {

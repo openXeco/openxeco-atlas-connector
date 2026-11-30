@@ -313,9 +313,6 @@ export const toPatchResourceFromCluster = (
   }
 }
 
-export const toResourceFromEntity = (entity: EntityWithFullRelationships) =>
-  toResourceFromCluster(toClusterInputFromEntity(entity))
-
 export const toTaxonomyTermFromResource = (resource: AtlasJsonApiResource, type: TaxonomyType): AtlasTaxonomyTerm => {
   return {
     id: resource.id,

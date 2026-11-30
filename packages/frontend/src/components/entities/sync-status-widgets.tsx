@@ -57,7 +57,7 @@ export const SyncStatusWidgets = () => {
         <Message
           message={'Failed to load the sync status. Please check the backend logs'}
           success={false}
-          duration={99}
+          durationSec={99}
         />
       ) : (
         <div className='mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4'>

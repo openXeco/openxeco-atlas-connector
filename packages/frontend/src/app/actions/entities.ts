@@ -1,7 +1,7 @@
 'use server'
 
 import type { ManageEntityState } from '@/components/entities/entity-wizard'
-import type { EntityFormData, ActionState, Entity, CheckConflictsState } from '@/types'
+import type { EntityFormData, ActionState, CheckConflictsState } from '@/types'
 import { parseFormData } from '@/lib/utils'
 import { getApiClient } from '@/lib/api-client'
 
@@ -208,14 +208,6 @@ async function forceSyncEntity(formData: FormData, operation: 'force-push' | 'fo
     logger.error(error)
     return { success: false, error: 'Unable to resolve conflicts. Please check the logs and try again.' }
   }
-}
-
-export async function getEntity(id: string): Promise<{ entity: Entity }> {
-  const apiClient = getApiClient()
-
-  const entityRes = await apiClient.get<{ data: Entity }>(`/entities/${id}`, { credentials: 'include' })
-
-  return { entity: entityRes.data }
 }
 
 const parseEntity = (formData: FormData): EntityFormData => {

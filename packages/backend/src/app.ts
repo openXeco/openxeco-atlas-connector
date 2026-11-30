@@ -26,7 +26,7 @@ export async function buildApp() {
     origin:
       config.NODE_ENV === 'development'
         ? ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://frontend:3000']
-        : [config.FRONTEND_URL || 'http://localhost:3000'],
+        : [config.FRONTEND_URL],
     credentials: true,
   })
 
@@ -36,7 +36,7 @@ export async function buildApp() {
     timeWindow: '1 minute',
     allowList:
       config.NODE_ENV === 'production'
-        ? [config.FRONTEND_URL || 'http://frontend:3000']
+        ? [config.FRONTEND_URL]
         : ['http://localhost:3000', 'http://frontend:3000', 'http://127.0.0.1:3000'],
   })
 

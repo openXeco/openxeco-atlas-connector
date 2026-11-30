@@ -54,16 +54,3 @@ export const getClustersByRegistrationCode = async (
 
   return []
 }
-export const wasClusterRemotelyModified = (lastSyncedAt: Date | null, remoteUpdatedAt?: string): boolean => {
-  if (!lastSyncedAt || !remoteUpdatedAt) {
-    return true
-  }
-
-  const remoteDate = new Date(remoteUpdatedAt)
-
-  if (Number.isNaN(remoteDate.getTime())) {
-    return true
-  }
-
-  return remoteDate > lastSyncedAt
-}

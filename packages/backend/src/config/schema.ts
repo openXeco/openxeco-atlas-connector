@@ -16,7 +16,10 @@ export const envSchema = z.object({
   ATLAS_USERNAME: z.string().optional(),
   ATLAS_PASSWORD: z.string().optional(),
 
-  FRONTEND_URL: z.string().url().optional(),
+  OXE_BASE_URL: z.string().url(),
+  OXE_FORM_ID: z.coerce.number().default(0),
+
+  FRONTEND_URL: z.string().url(),
 
   HTTPS_PROXY: z.string().url().optional(),
 })

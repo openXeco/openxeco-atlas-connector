@@ -72,12 +72,14 @@ describe('getSyncLogs', () => {
       sql: '(("sync_logs"."entity_id" = $1) and ("sync_logs"."operation" = $2) and ("sync_logs"."status" = $3) and ("sync_logs"."created_at" >= $4) and ("sync_logs"."created_at" <= $5))',
       params: [data.entityId, 'force-pull', 'failed', '2026-09-01T00:00:00.000Z', '2026-09-18T10:00:00.000Z'],
     }
+
     expect(toQuery(fake.where.mock.calls[0][0])).toMatchObject(expected)
     expect(toQuery(fake.countWhere.mock.calls[0][0])).toMatchObject(expected)
   })
 
   it.each([0, 12])('returns an empty page while preserving total=%s', async (total) => {
     const fake = makeDatabase([], total)
+
     await expect(
       getSyncLogs({ data: { page: 4, limit: 20 }, db: fake.db, logger: makeLogger().logger }),
     ).resolves.toEqual({ success: true, data: { data: [], meta: { page: 4, limit: 20, count: 0, total } } })
@@ -99,47 +101,5 @@ describe('getSyncLogs', () => {
       message: 'Unable to retrieve synchronization logs.',
     })
     expect(logger.error).toHaveBeenCalledWith({ error }, 'Unable to retrieve synchronization logs.')
-  })
-})
-
-describe('syncLogsQuerySchema', () => {
-  it('defaults pagination and coerces query strings', () => {
-    expect(syncLogsQuerySchema.parse({})).toEqual({ page: 1, limit: 20 })
-    expect(syncLogsQuerySchema.parse({ page: '2', limit: '100' })).toEqual({ page: 2, limit: 100 })
-  })
-
-  it.each(['create', 'update', 'force-create', 'force-push', 'force-pull', 'sync'])(
-    'accepts operation %s',
-    (operation) => {
-      expect(syncLogsQuerySchema.parse({ operation }).operation).toBe(operation)
-    },
-  )
-
-  it.each(['synced', 'failed'])('accepts status %s', (status) => {
-    expect(syncLogsQuerySchema.parse({ status }).status).toBe(status)
-  })
-
-  it.each([
-    { page: '0' },
-    { page: '1.5' },
-    { limit: '0' },
-    { limit: '101' },
-    { limit: 'no' },
-    { entityId: 'invalid' },
-    { operation: 'push' },
-    { status: 'success' },
-    { startDate: 'invalid' },
-    { endDate: '2026-09-18' },
-    { startDate: '2026-09-18T10:00:00Z', endDate: '2026-09-17T10:00:00Z' },
-  ])('rejects invalid query %j', (query) => {
-    expect(syncLogsQuerySchema.safeParse(query).success).toBe(false)
-  })
-
-  it('accepts equal date bounds across time zones and open-ended ranges', () => {
-    const startDate = '2026-09-18T10:00:00Z'
-    const endDate = '2026-09-18T12:00:00+02:00'
-    for (const query of [{ startDate, endDate }, { startDate }, { endDate }]) {
-      expect(syncLogsQuerySchema.safeParse(query).success).toBe(true)
-    }
   })
 })

@@ -52,6 +52,7 @@ CLAUDE.md
 .opencode
 opencode.*
 /docs/
+.codex
 
 .localData
 tmp

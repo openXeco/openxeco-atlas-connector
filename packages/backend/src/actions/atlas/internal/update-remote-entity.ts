@@ -5,7 +5,7 @@ import type {
   AtlasCluster,
   AtlasJsonApiResource,
 } from '@/actions/atlas/types.js'
-import { getClusterByID, wasClusterRemotelyModified } from '@/actions/atlas/utils/atlas-clusters.js'
+import { getClusterByID } from '@/actions/atlas/utils/atlas-clusters.js'
 import { AtlasApiError } from '@/actions/atlas/utils/atlas-api-error.js'
 import { findConflictFields } from '@/actions/atlas/utils/conflicts.js'
 import { toPatchResourceFromCluster, toClusterFromResource } from '@/actions/atlas/utils/transformers.js'
@@ -16,6 +16,20 @@ type UpdateRemoteEntityArgs = {
   lastSyncedAt: Date | null
   conflictPolicy?: 'reject' | 'overwrite'
   atlasClient: AtlasClient
+}
+
+const wasClusterRemotelyModified = (lastSyncedAt: Date | null, remoteUpdatedAt?: string): boolean => {
+  if (!lastSyncedAt || !remoteUpdatedAt) {
+    return true
+  }
+
+  const remoteDate = new Date(remoteUpdatedAt)
+
+  if (Number.isNaN(remoteDate.getTime())) {
+    return true
+  }
+
+  return remoteDate > lastSyncedAt
 }
 
 export const updateRemoteEntity = async ({

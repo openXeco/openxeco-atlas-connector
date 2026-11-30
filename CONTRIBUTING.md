@@ -1,6 +1,7 @@
-# Contributing to openXeco
+# Contributing to the openXeco ATLAS Connector
 
-Thank you for your interest in contributing to openXeco! This document outlines the guidelines for contributing to this project.
+Use this guide to report bugs, propose features, and submit pull requests for the connector. To run it locally,
+follow the [Quick Start](./README.md#quick-start-development).
 
 ---
 
@@ -14,59 +15,41 @@ By participating in this project, you agree to abide by our [Code of Conduct](./
 
 ### Reporting Bugs
 
-If you find a bug, please open an issue on GitHub with the following information:
+Open a GitHub issue and include:
 
-- **Clear description** of the problem
-- **Steps to reproduce** the issue
-- **Expected vs actual behavior**
-- **Environment details** (OS, Node version, pnpm version, etc.)
-- **Screenshots** or error logs if applicable
+- The connector version and the affected workflow, such as openXeco import or ATLAS synchronization.
+- The steps to reproduce the issue, what you expected, and what happened.
+- Your setup, including whether you used `pnpm dev` or Docker Compose.
+- Relevant error messages or screenshots, with credentials, tokens, and personal data removed.
 
 ### Suggesting Features
 
-We welcome feature suggestions! When proposing a new feature:
-
-- **Explain the use case** - Why is this feature needed?
-- **Describe the solution** - How should it work?
-- **Consider alternatives** - Any other approaches considered?
+Open a GitHub issue describing what you’re trying to do, how the connector handles it today, and what you’d like to
+change. If you’ve considered alternatives, mention them.
 
 ### Pull Requests
 
-1. **Fork** the repository
-2. **Create a feature branch** from `main`
-3. **Make your changes** following our coding standards
-4. **Add tests** if applicable
-5. **Ensure all checks pass** (lint, typecheck, tests)
-6. **Update documentation** if needed
-7. **Submit a pull request**
+Fork the repository and create a feature branch from `main`. Follow the project’s coding standards, add tests where
+applicable, and update any affected documentation. Before opening your pull request, follow the
+[Pull Request Process](#pull-request-process).
+
+**AI-assisted contributions.** AI tools may assist with a contribution, but we do not accept pull requests produced
+entirely by AI. Contributors must make a substantive contribution to the design or implementation and be able to explain
+and revise the proposed changes. Reviewing, testing, or submitting AI-generated work alone does not meet this requirement.
 
 ---
-
-## Development Setup
-
-Please refer to the following [page](./docs/developer-guide/development.md)
 
 ## Coding Standards
 
 ### Code Style
 
-This project uses [Biome](https://biomejs.dev/) for formatting and linting:
-
-```bash
-# Check for issues
-pnpm lint
-
-# Auto-fix issues
-pnpm lint:fix
-```
+The [Biome configuration](./biome.json) defines the project’s formatting and lint rules. From the repository root,
+run `pnpm lint` to check the code or `pnpm lint:fix` to apply automatic fixes.
 
 ### TypeScript
 
-- All code must be written in TypeScript
-- Run typecheck before committing:
-  ```bash
-  pnpm typecheck
-  ```
+Write application code in TypeScript. Before committing, run `pnpm typecheck` from the repository root to check both
+the backend and frontend.
 
 ### Git Commit Messages
 
@@ -93,41 +76,29 @@ refactor: simplify repository structure
 
 ## Testing
 
-### Running Tests (when applicable)
+### Running Tests
+
+Run these commands from the repository root:
 
 ```bash
-# Run all tests
+# Run the full test suite
 pnpm test
 
-# Run tests for a specific package
-pnpm turbo test --filter=@openxeco/atlas-connector-backend
+# Run one backend test file, using a path relative to packages/backend
+pnpm --filter @openxeco/atlas-connector-backend test src/actions/atlas/push-entity.test.ts
 ```
 
 ### Writing Tests
 
-- Follow existing test patterns in each package
-- Place tests in the same directory as the code being tested
-- Use descriptive test names: `should[Functionality]When[Condition]`
+Place backend tests beside the code they cover in `*.test.ts` files. Follow nearby Vitest examples and name each
+test after the behavior it verifies, such as `it('preserves explicit cancellation', ...)`.
 
 ---
 
 ## Documentation
 
-### Updating Documentation
-
-When contributing code, please update relevant documentation:
-
-- API changes → Update authentication.md or developer-guide/
-- Database schema changes → Update database.md
-- New features → Add appropriate documentation
-
-### Building Documentation
-
-The documentation is in the `/docs` folder. Make sure to:
-
-- Use clear headings
-- Include code examples where appropriate
-- Keep tables properly formatted
+Update the README when a change affects setup, configuration, deployment, or a user workflow. For backend API changes,
+update the affected Fastify route schemas so the generated reference at `/openapi` reflects the change.
 
 ---
 
@@ -135,22 +106,14 @@ The documentation is in the `/docs` folder. Make sure to:
 
 ### Before Submitting
 
-1. **Sync your fork** with the main branch
-2. **Run all checks** locally:
-   ```bash
-   pnpm lint
-   pnpm typecheck
-   pnpm test
-   ```
-3. **Test your changes** in the local development environment
+1. Sync your fork with `main`.
+2. From the repository root, run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`.
+3. If your change affects a user workflow, exercise it in the local development environment.
 
 ### PR Description
 
-Include in your pull request:
-
-- **Summary** of changes
-- **Related issues** (e.g., "Fixes #123")
-- **Testing performed**
+Summarize what changed and why. Link any related issue, using `Fixes #123` if the pull request resolves it. List the
+automated checks you ran and describe any workflow you tested manually.
 
 ### Review Process
 
@@ -162,14 +125,11 @@ Include in your pull request:
 
 ## Questions?
 
-If you have questions about contributing:
-
-- Open an issue for bugs or feature requests
-- Start a discussion for general questions
-- Contact the maintainers via email
+For bugs and feature requests, open a GitHub issue. For general questions about contributing, contact a developer
+listed in [AUTHORS.md](./AUTHORS.md).
 
 ---
 
 ## License
 
-By contributing to openXeco, you agree that your contributions will be licensed under the [BSD-2-Clause](https://opensource.org/licenses/BSD-2-Clause) license.
+By contributing to the openXeco ATLAS Connector, you agree that your contributions will be licensed under the [BSD-2-Clause license](./LICENSE).

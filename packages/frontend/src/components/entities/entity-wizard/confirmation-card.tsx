@@ -7,12 +7,13 @@ import { FIELD_LABELS, GDPR_DISCLAIMER } from '@/data/entities'
 
 export const ConfirmationCard = ({
   useFormParams: {
-    formState: { errors },
+    formState: { errors, isSubmitted },
     setValue,
     watch,
   },
   countries,
   fieldsOfActivity,
+  reviewIssue,
 }: CardProps) => {
   const formData = watch()
   return (
@@ -77,9 +78,9 @@ export const ConfirmationCard = ({
         label='I accept the Confidentiality and Data Protection Notes'
         description={GDPR_DISCLAIMER}
         checked={formData.dataProtectionConsent || false}
-        onCheckedChange={(checked) => setValue('dataProtectionConsent', checked)}
+        onCheckedChange={(checked) => setValue('dataProtectionConsent', checked, { shouldValidate: isSubmitted })}
         required
-        error={errors.dataProtectionConsent?.message}
+        error={reviewIssue?.('dataProtectionConsent') ?? errors.dataProtectionConsent?.message}
       />
 
       <ConsentCheckbox
@@ -87,34 +88,38 @@ export const ConfirmationCard = ({
         label='I agree that the data provided may be shared with the ECCC and other NCCs'
         checked={formData.dataShareConsent || false}
         onCheckedChange={(checked) => setValue('dataShareConsent', checked)}
-        error={errors.dataShareConsent?.message}
+        error={reviewIssue?.('dataShareConsent') ?? errors.dataShareConsent?.message}
       />
 
       <ConsentCheckbox
         id='FORM-ECCC-001-Q501'
         label='I have finished filling the form and accept the answers to be reviewed by the NCC'
         checked={formData.formCompletionConfirmed || false}
-        onCheckedChange={(checked) => setValue('formCompletionConfirmed', checked)}
+        onCheckedChange={(checked) => setValue('formCompletionConfirmed', checked, { shouldValidate: isSubmitted })}
         required
-        error={errors.formCompletionConfirmed?.message}
+        error={reviewIssue?.('formCompletionConfirmed') ?? errors.formCompletionConfirmed?.message}
       />
 
-      <div className='space-y-2'>
-        <Label htmlFor='moderationState'>Submission Status</Label>
-        <Select
-          value={formData.status || 'draft'}
-          onValueChange={(value: string) => setValue('status', value as EntityFormData['status'])}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder='Select status' />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value='draft'>Draft (Save for later)</SelectItem>
-            <SelectItem value='ready_for_publication'>Ready for Publication (Submit for review)</SelectItem>
-            <SelectItem value='to_be_rejected'>To Be Rejected (Submit for rejection)</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      {reviewIssue ? (
+        <p className='text-sm text-muted-foreground'>Entity status after import: Draft</p>
+      ) : (
+        <div className='space-y-2'>
+          <Label htmlFor='moderationState'>Submission Status</Label>
+          <Select
+            value={formData.status || 'draft'}
+            onValueChange={(value: string) => setValue('status', value as EntityFormData['status'])}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder='Select status' />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value='draft'>Draft (Save for later)</SelectItem>
+              <SelectItem value='ready_for_publication'>Ready for Publication (Submit for review)</SelectItem>
+              <SelectItem value='to_be_rejected'>To Be Rejected (Submit for rejection)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      )}
     </div>
   )
 }

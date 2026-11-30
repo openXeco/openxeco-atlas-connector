@@ -38,6 +38,8 @@ services:
       - ATLAS_USERNAME=${ATLAS_USERNAME:-}
       - ATLAS_PASSWORD=${ATLAS_PASSWORD:-}
       - FRONTEND_URL=${FRONTEND_URL}
+      - OXE_BASE_URL=${OXE_BASE_URL}
+      - OXE_FORM_ID=${OXE_FORM_ID}
     depends_on:
       db:
         condition: service_healthy

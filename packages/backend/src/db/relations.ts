@@ -38,4 +38,18 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.taxonomies.id.through(r.entityFieldsOfActivity.taxonomyId),
     }),
   },
+  oxeSubmissions: {
+    entity: r.one.entities({
+      from: r.oxeSubmissions.entityId,
+      to: r.entities.id,
+    }),
+    fetchedByUser: r.one.users({
+      from: r.oxeSubmissions.fetchedBy,
+      to: r.users.id,
+    }),
+    processedByUser: r.one.users({
+      from: r.oxeSubmissions.processedBy,
+      to: r.users.id,
+    }),
+  },
 }))

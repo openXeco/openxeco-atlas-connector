@@ -1,6 +1,6 @@
 import type { ActionArgsWithDb, ActionResult } from '@/types.js'
 import type fastifyJwt from '@fastify/jwt'
-import { verifyRefreshToken, generateTokens } from '@/services/jwt.js'
+import { verifyRefreshToken, generateTokens } from '@/utils/jwt.js'
 import { users } from '@/db/schema.js'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'

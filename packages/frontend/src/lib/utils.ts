@@ -25,6 +25,33 @@ export function formatDate(dateString: string, full = false) {
       })
 }
 
+export function formatRelativeDate(dateString: string, now = new Date()) {
+  const date = new Date(dateString)
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Date unavailable'
+  }
+
+  const time = date.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  })
+  const yesterday = new Date(now)
+  yesterday.setDate(yesterday.getDate() - 1)
+
+  if (date.toDateString() === now.toDateString()) {
+    return `Today at ${time}`
+  }
+
+  if (date.toDateString() === yesterday.toDateString()) {
+    return `Yesterday at ${time}`
+  }
+
+  return `${formatDate(dateString)} at ${time}`
+}
+
 type FieldKeys<T> = Extract<keyof T, string>
 
 export type ParseOptions<T extends Record<string, unknown>> = {
@@ -50,7 +77,9 @@ function parseValue<T extends Record<string, unknown>>(
   value: FormDataEntryValue,
   options: ParseOptions<T>,
 ) {
-  if (value instanceof File) return value
+  if (value instanceof File) {
+    return value
+  }
 
   if (options.booleans?.includes(key as FieldKeys<T>)) {
     return value === 'true' || value === 'on'

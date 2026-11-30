@@ -3,6 +3,7 @@ import 'server-only'
 import * as crypto from 'node:crypto'
 import { z } from 'zod'
 import { createSessionCookie, destroySessionCookie, getSessionCookie } from '@/lib/cookies'
+import { ApiClientError } from '@/lib/errors'
 import { cache } from 'react'
 
 const algorithm = 'aes-256-gcm'
@@ -41,7 +42,7 @@ const sessionManager = (secretKey: string) => {
 
       return sessionSchema.parse(JSON.parse(decrypted.toString('utf8')))
     } catch {
-      throw new Error('Invalid or corrupted session. Please log in again.')
+      throw new ApiClientError('Invalid or corrupted session. Please log in again.', 401)
     }
   }
 
@@ -58,7 +59,7 @@ const sessionManager = (secretKey: string) => {
       const cookie = await getSessionCookie()
 
       if (!cookie) {
-        throw new Error('User not authenticated. Session not found.')
+        throw new ApiClientError('User not authenticated. Session not found.', 401)
       }
 
       return decryptSession(cookie)

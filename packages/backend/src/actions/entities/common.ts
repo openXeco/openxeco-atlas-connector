@@ -2,7 +2,15 @@ import type { PgTable } from 'drizzle-orm/pg-core'
 import type { CreateOrUpdateEntity } from '@/actions/entities/types.js'
 import { createOrUpdateEntitySchema } from '@/actions/entities/constants.js'
 import type { DB, Logger } from '@/types.js'
-import { entities, type Entity } from '@/db/schema.js'
+import {
+  entities,
+  entityThematicAreas,
+  entitySectors,
+  entityTechnologies,
+  entityUseCases,
+  entityFieldsOfActivity,
+  type Entity,
+} from '@/db/schema.js'
 import { eq, isNotNull } from 'drizzle-orm'
 
 export const validateEntity = (data: unknown) => createOrUpdateEntitySchema.parse(data)
@@ -157,4 +165,26 @@ export const saveTaxonomy = async (id: string, data: string[] | undefined | null
       })),
     )
   }
+}
+
+export const createEntityInTransaction = async (body: CreateOrUpdateEntity, tx: DB): Promise<Entity> => {
+  const [entity] = await tx
+    .insert(entities)
+    .values({
+      ...prepareEntity(body),
+      atlasId: null,
+      syncStatus: 'pending_push',
+      syncCode: null,
+    })
+    .returning()
+
+  await Promise.all([
+    saveTaxonomy(entity.id, body.thematicAreaIds, tx, entityThematicAreas),
+    saveTaxonomy(entity.id, body.sectorIds, tx, entitySectors),
+    saveTaxonomy(entity.id, body.technologyIds, tx, entityTechnologies),
+    saveTaxonomy(entity.id, body.useCaseIds, tx, entityUseCases),
+    saveTaxonomy(entity.id, body.fieldsOfActivityIds, tx, entityFieldsOfActivity),
+  ])
+
+  return entity
 }

@@ -7,11 +7,13 @@ import { useRouter } from 'next/navigation'
 import type { User as TUser } from '@/types'
 import { logout } from '@/app/actions/auth'
 import { useActionState, useEffect } from 'react'
-import { logger } from '@/lib/logger'
+import { ApiClientError } from '@/lib/errors'
+import { Button } from '@/components/ui/button'
 
 export function Header() {
   const router = useRouter()
-  const { data, error, isLoading, mutate } = useSWR<{ data: TUser }>('/api/auth/me', apiFetcher)
+  const { data, error, isLoading, isValidating, mutate } = useSWR<{ data: TUser }, Error>('/api/auth/me', apiFetcher)
+  const unauthorized = error instanceof ApiClientError && error.statusCode === 401
 
   const [state, formAction] = useActionState(logout, undefined)
 
@@ -26,11 +28,11 @@ export function Header() {
     })
   }, [state, mutate, router, data])
 
-  if (error) {
-    logger.error(error)
-    router.replace('/login')
-    router.refresh()
-  }
+  useEffect(() => {
+    if (unauthorized && !isValidating) {
+      router.replace('/login')
+    }
+  }, [unauthorized, isValidating, router])
 
   const user = data?.data
 
@@ -39,7 +41,17 @@ export function Header() {
       <div>
         <h1 className='text-lg font-semibold'>Dashboard</h1>
       </div>
-      {!isLoading && user && (
+      {error && !unauthorized && (
+        <div className='flex items-center gap-2'>
+          <p role='status' className='text-sm'>
+            Unable to check your session.
+          </p>
+          <Button type='button' variant='outline' size='sm' disabled={isValidating} onClick={() => void mutate()}>
+            {isValidating ? 'Retrying...' : 'Retry'}
+          </Button>
+        </div>
+      )}
+      {!unauthorized && !isLoading && user && (
         <div className='flex items-center gap-4'>
           <div className='flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground'>
             <User className='h-5 w-5' />

@@ -2,7 +2,7 @@ import type { ActionResult, ActionArgsWithDb } from '@/types.js'
 import { users } from '@/db/schema.js'
 import { z } from 'zod'
 import { createUserSchema } from '@/actions/auth/common.js'
-import { hashPassword } from '@/services/password.js'
+import { hashPassword } from '@/utils/password.js'
 import { eq } from 'drizzle-orm'
 import type { PresentationUser } from '@/actions/auth/types.js'
 
