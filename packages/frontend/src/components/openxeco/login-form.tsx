@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useActionState } from 'react'
-import { oxeLogin } from '@/app/actions/openxeco'
+import { oxeConnect } from '@/app/actions/openxeco'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
@@ -9,26 +9,26 @@ import { mutate } from 'swr'
 import { Message } from '@/components/ui/message'
 
 export const OxeLoginForm = () => {
-  const [state, formAction, pending] = useActionState(oxeLogin, undefined)
-  const [error, setError] = React.useState<string>('')
+  const [state, formAction, pending] = useActionState(oxeConnect, undefined)
+  const error = !pending && state?.success === false && !state.fieldErrors ? state.error : undefined
 
   React.useEffect(() => {
     if (state?.success) {
       mutate('/api/openxeco')
+      mutate('/api/openxeco/submissions')
+      mutate('/api/openxeco/logs')
       return
-    }
-  }, [state])
-
-  React.useEffect(() => {
-    if (state?.success === false && !state?.fieldErrors) {
-      setError(state?.error || '')
     }
   }, [state])
 
   return (
     <form action={formAction}>
       <div className={'flex flex-col gap-4'}>
-        {error && <Message message={error} success={false} duration={99} />}
+        {error ? (
+          <div role='alert'>
+            <Message message={error} success={false} durationSec={99} />
+          </div>
+        ) : null}
         <Label className={'flex flex-col gap-4'} htmlFor='email'>
           Email
           <Input
@@ -58,7 +58,7 @@ export const OxeLoginForm = () => {
         </Label>
 
         <Button type='submit' className='w-full' disabled={pending}>
-          {pending ? 'Signing in...' : 'Sign-in'}
+          {pending ? 'Connecting...' : 'Connect to openXeco'}
         </Button>
       </div>
     </form>

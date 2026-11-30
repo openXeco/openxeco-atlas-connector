@@ -1,14 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import {
-  getClusterByID,
-  getClustersByRegistrationCode,
-  wasClusterRemotelyModified,
-} from '@/actions/atlas/utils/atlas-clusters.js'
+import { getClusterByID, getClustersByRegistrationCode } from '@/actions/atlas/utils/atlas-clusters.js'
+import { updateRemoteEntity } from '@/actions/atlas/internal/update-remote-entity.js'
 import { getSetting } from '@/actions/app/common.js'
 import { SETTINGS_KEYS } from '@/config/constants.js'
 import { makeAtlasClient, makeLogger } from '@/actions/atlas/test-support/fakes.js'
-import { makeAtlasResource } from '@/actions/atlas/test-support/fixtures.js'
+import { makeAtlasInput, makeAtlasResource } from '@/actions/atlas/test-support/fixtures.js'
 import type { DB } from '@/types.js'
 
 vi.mock('@/actions/app/common.js', () => ({
@@ -98,22 +95,41 @@ describe('ATLAS cluster retrieval', () => {
   })
 })
 
-describe('wasClusterRemotelyModified', () => {
+describe('ATLAS cluster updates', () => {
   const lastSyncedAt = new Date('2026-08-01T10:00:00Z')
+  const input = makeAtlasInput({ registrationNumber: undefined })
 
   it.each([
     [null, '2026-08-02T10:00:00Z'],
     [lastSyncedAt, undefined],
     [lastSyncedAt, 'invalid-date'],
     [lastSyncedAt, '2026-08-02T10:00:00Z'],
-  ])('returns true when the synchronization boundary is unsafe or older', (localDate, remoteDate) => {
-    expect(wasClusterRemotelyModified(localDate, remoteDate)).toBe(true)
-  })
+  ] as const)(
+    'reports a name conflict when the sync boundary is unsafe or older (%s, %s)',
+    async (localDate, remoteDate) => {
+      const atlas = makeAtlasClient()
+      atlas.get.mockResolvedValue({ data: makeAtlasResource({ attributes: { changed: remoteDate } }) })
+
+      await expect(
+        updateRemoteEntity({ atlasId: 'atlas-1', input, lastSyncedAt: localDate, atlasClient: atlas.client }),
+      ).resolves.toMatchObject({ code: 'conflict', conflictFields: expect.arrayContaining(['name']) })
+      expect(atlas.patch).not.toHaveBeenCalled()
+    },
+  )
 
   it.each(['2026-08-01T10:00:00Z', '2026-07-31T10:00:00Z'])(
-    'returns false when the remote timestamp is not newer: %s',
-    (remoteDate) => {
-      expect(wasClusterRemotelyModified(lastSyncedAt, remoteDate)).toBe(false)
+    'patches the changed name when the remote timestamp is not newer: %s',
+    async (remoteDate) => {
+      const atlas = makeAtlasClient()
+      atlas.get.mockResolvedValue({ data: makeAtlasResource({ attributes: { changed: remoteDate } }) })
+      atlas.patch.mockResolvedValue({ data: makeAtlasResource({ attributes: { title: input.name } }) })
+
+      await expect(
+        updateRemoteEntity({ atlasId: 'atlas-1', input, lastSyncedAt, atlasClient: atlas.client }),
+      ).resolves.toMatchObject({ code: 'updated', cluster: { name: input.name } })
+      expect(atlas.patch).toHaveBeenCalledWith('/node/cluster/atlas-1', {
+        body: { data: expect.objectContaining({ attributes: expect.objectContaining({ title: input.name }) }) },
+      })
     },
   )
 })

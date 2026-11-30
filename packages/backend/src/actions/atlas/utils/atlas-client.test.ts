@@ -12,6 +12,7 @@ vi.mock('@/actions/shared/api-request.js', () => ({
 type Client = AtlasClient
 
 const requestMock = vi.mocked(request)
+
 const logger = makeLogger().logger
 
 const appConfig: Env = {
@@ -24,6 +25,7 @@ const appConfig: Env = {
   JWT_REFRESH_EXPIRES_IN: '7d',
   ATLAS_BASE_URL: 'https://atlas.example/api',
   OXE_BASE_URL: 'https://openxeco.example.test/',
+  OXE_FORM_ID: 10,
   ATLAS_API_KEY: 'atlas-api-key',
   ATLAS_USERNAME: 'atlas-user',
   ATLAS_PASSWORD: 'atlas-password',
@@ -42,6 +44,7 @@ describe('AtlasClient', () => {
     vi.stubEnv('ATLAS_PASSWORD', appConfig.ATLAS_PASSWORD ?? '')
 
     const { getAtlasClient } = await import('@/actions/atlas/utils/atlas-client.js')
+
     client = getAtlasClient({ appConfig, logger })
   })
 
@@ -60,6 +63,7 @@ describe('AtlasClient', () => {
 
     const [, requestOptions] = requestMock.mock.calls[0]
     const headers = requestOptions.fetchOptions?.headers as Record<string, string>
+
     expect(headers['api-key']).toBe('atlas-api-key')
     expect(headers.Authorization).toBe(`Basic ${Buffer.from('atlas-user:atlas-password').toString('base64')}`)
     expect(headers.Accept).toBe('application/vnd.api+json')
@@ -84,6 +88,7 @@ describe('AtlasClient', () => {
     })
 
     const [requestUrl] = requestMock.mock.calls[0]
+
     expect(requestUrl.origin).toBe('https://atlas.example')
     expect(requestUrl.pathname).toBe('/api/node/cluster')
     expect(requestUrl.searchParams.get('page[offset]')).toBe('0')
@@ -101,6 +106,7 @@ describe('AtlasClient', () => {
     await client.get('/node/cluster')
 
     const [, requestOptions] = requestMock.mock.calls[0]
+
     expect(requestOptions.fetchOptions?.method).toBe('GET')
     expect(requestOptions.fetchOptions?.body).toBeUndefined()
   })
@@ -116,9 +122,28 @@ describe('AtlasClient', () => {
     const result = await client[clientMethod]('/node/cluster/cluster-1', { body })
 
     expect(result).toEqual({ data: { id: 'cluster-1' } })
+
     const [, requestOptions] = requestMock.mock.calls[0]
+
     expect(requestOptions.fetchOptions?.method).toBe(httpMethod)
     expect(requestOptions.fetchOptions?.body).toBe(JSON.stringify(body))
+  })
+
+  it('omits the POST body when no payload is supplied', async () => {
+    await client.post('/node/cluster')
+
+    const [, requestOptions] = requestMock.mock.calls[0]
+
+    expect(requestOptions.fetchOptions).toMatchObject({ method: 'POST' })
+    expect(requestOptions.fetchOptions?.body).toBeUndefined()
+  })
+
+  it('serializes an empty POST payload as an empty JSON object', async () => {
+    await client.post('/node/cluster', { body: {} })
+
+    const [, requestOptions] = requestMock.mock.calls[0]
+
+    expect(requestOptions.fetchOptions).toMatchObject({ method: 'POST', body: '{}' })
   })
 
   it('forwards the configured timeout and requested retry count', async () => {
@@ -127,6 +152,7 @@ describe('AtlasClient', () => {
     await client.get('/node/cluster', undefined, 2)
 
     const [, requestOptions] = requestMock.mock.calls[0]
+
     expect(requestOptions.timeout).toBe(30000)
     expect(requestOptions.maxRetries).toBe(2)
   })

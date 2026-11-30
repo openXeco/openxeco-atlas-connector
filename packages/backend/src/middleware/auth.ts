@@ -1,5 +1,5 @@
 import type { FastifyRequest, FastifyReply } from 'fastify'
-import { verifyAccessToken } from '../services/jwt.js'
+import { verifyAccessToken } from '../utils/jwt.js'
 import { sendErrorReply, getErrorReply } from '@/utils/reply-helpers.js'
 
 export async function authenticate(request: FastifyRequest, reply: FastifyReply): Promise<void> {

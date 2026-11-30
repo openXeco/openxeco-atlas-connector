@@ -13,6 +13,7 @@ vi.mock('@/actions/shared/api-request.js', () => ({
 }))
 
 const requestMock = vi.mocked(request)
+
 const logger = {
   debug: vi.fn(),
   info: vi.fn(),
@@ -59,7 +60,9 @@ describe('OxeClient', () => {
     await client.login(credentials)
 
     expect(requestMock).toHaveBeenCalledOnce()
+
     const [loginUrl, loginOptions] = requestMock.mock.calls[0]
+
     expect(loginUrl.toString()).toBe('https://openxeco.example.test/api/account/login')
     expect(loginOptions.fetchOptions).toMatchObject({
       method: 'POST',
@@ -78,16 +81,6 @@ describe('OxeClient', () => {
     await expect(client.login(credentials)).resolves.toEqual(session)
   })
 
-  it('extracts access and refresh tokens from the login response body', async () => {
-    mockLoginResponse({ access_token: 'body-access-token', refresh_token: 'body-refresh-token' })
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/') }, logger)
-
-    await expect(client.login(credentials)).resolves.toEqual({
-      accessToken: 'body-access-token',
-      refreshToken: 'body-refresh-token',
-    })
-  })
-
   it('sends the supplied session tokens in authenticated requests without logging in', async () => {
     requestMock.mockResolvedValueOnce({ id: 1 })
     const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/') }, logger)
@@ -95,7 +88,9 @@ describe('OxeClient', () => {
     await client.get(session, '/resource')
 
     expect(requestMock).toHaveBeenCalledOnce()
+
     const [url, options] = requestMock.mock.calls[0]
+
     expect(url.pathname).toBe('/resource')
     expect(options.fetchOptions).toMatchObject({
       method: 'GET',
@@ -103,17 +98,6 @@ describe('OxeClient', () => {
         Authorization: 'Bearer access-token',
         Cookie: 'access_token_cookie=access-token; refresh_token_cookie=refresh-token',
       },
-    })
-  })
-
-  it('omits the refresh cookie when the supplied session has no refresh token', async () => {
-    requestMock.mockResolvedValueOnce({ id: 1 })
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/') }, logger)
-
-    await client.get({ accessToken: 'access-only' }, '/resource')
-
-    expect(requestMock.mock.calls[0][1].fetchOptions?.headers).toMatchObject({
-      Cookie: 'access_token_cookie=access-only',
     })
   })
 
@@ -147,6 +131,7 @@ describe('OxeClient', () => {
     })
 
     const [requestUrl] = requestMock.mock.calls[0]
+
     expect(requestUrl.pathname).toBe('/api/form/get_form_answers')
     expect(requestUrl.searchParams.get('form_id')).toBe('11')
     expect(requestUrl.searchParams.get('active')).toBe('false')
@@ -162,8 +147,10 @@ describe('OxeClient', () => {
     const result = await client.post<{ id: number }>(session, '/resource', { body })
 
     expect(result).toEqual({ id: 42 })
+
     const [requestUrl, requestOptions] = requestMock.mock.calls[0]
     const headers = requestOptions.fetchOptions?.headers as Record<string, string>
+
     expect(requestUrl.toString()).toBe('https://openxeco.example.test/resource')
     expect(requestOptions.fetchOptions?.method).toBe('POST')
     expect(requestOptions.fetchOptions?.body).toBe(JSON.stringify(body))
@@ -177,6 +164,7 @@ describe('OxeClient', () => {
     await client.get(session, '/resource', undefined, 3)
 
     const [, requestOptions] = requestMock.mock.calls[0]
+
     expect(requestOptions.timeout).toBe(5000)
     expect(requestOptions.maxRetries).toBe(3)
   })

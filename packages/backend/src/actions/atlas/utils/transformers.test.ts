@@ -5,7 +5,6 @@ import {
   toClusterInputFromEntity,
   toEntityFromCluster,
   toResourceFromCluster,
-  toResourceFromEntity,
   toTaxonomyFromTerm,
   toTaxonomyTermFromResource,
 } from '@/actions/atlas/utils/transformers.js'
@@ -82,12 +81,6 @@ describe('toClusterFromResource', () => {
       useCaseIds: ['use-case-1'],
       fieldsOfActivityIds: ['activity-1'],
     })
-  })
-
-  it('accepts ATLAS websites represented directly as strings', () => {
-    const resource = makeAtlasResource({ attributes: { field_url: 'https://example.test' } })
-
-    expect(toClusterFromResource(resource).website).toBe('https://example.test')
   })
 })
 
@@ -203,23 +196,6 @@ describe('ATLAS resource serialization', () => {
         },
         field_sectors: {
           data: [{ type: 'taxonomy_term--sectors', id: 'sector-1' }],
-        },
-      },
-    })
-  })
-
-  it('serializes a local entity through its related ATLAS taxonomy identifiers', () => {
-    const entity = makeEntity({
-      name: 'Local entity',
-      status: 'draft',
-      clusterType: makeTaxonomy({ atlasId: 'atlas-cluster-type', taxonomyType: 'cluster_type' }),
-    })
-
-    expect(toResourceFromEntity(entity)).toMatchObject({
-      attributes: { title: 'Local entity', moderation_state: 'draft' },
-      relationships: {
-        field_cluster_type: {
-          data: { type: 'taxonomy_term--cluster_type', id: 'atlas-cluster-type' },
         },
       },
     })

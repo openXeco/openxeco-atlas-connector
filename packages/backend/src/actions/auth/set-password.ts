@@ -2,7 +2,7 @@ import type { ActionArgsWithDb, ActionResult } from '@/types.js'
 import { changePasswordSchema } from '@/actions/auth/common.js'
 import { users } from '@/db/schema.js'
 import { eq } from 'drizzle-orm'
-import { hashPassword } from '@/services/password.js'
+import { hashPassword } from '@/utils/password.js'
 import { z } from 'zod'
 
 export const setPassword = async ({ data, id, logger, db }: ActionArgsWithDb<unknown>): Promise<ActionResult> => {

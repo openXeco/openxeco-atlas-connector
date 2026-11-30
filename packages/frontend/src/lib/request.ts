@@ -49,7 +49,7 @@ export const request = async <T>(
   if (!response.ok) {
     const error = await response.json()
     const message = Array.isArray(error.message) ? String(error.message) : error.message || 'An error has occurred'
-    throw new ApiClientError(message, response.status)
+    throw new ApiClientError(message, response.status, error)
   }
 
   return response.json() as unknown as T

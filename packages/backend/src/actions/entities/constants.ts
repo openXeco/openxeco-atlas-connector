@@ -10,7 +10,7 @@ export const baseEntitySchema = z.object({
 
   // Address (structured) - mandatory fields
   countryCode: z.string().length(2).optional(), // field_address.country_code *
-  city: z.string().max(400).optional(), // field_address.locality *
+  city: z.string().trim().min(1, 'City is required').max(400).default(''), // field_address.locality *
   streetAddress: z.string().max(400).optional(), // field_address.address_line *
 
   // Organisation details (mandatory)
@@ -41,7 +41,7 @@ export const baseEntitySchema = z.object({
   contactPhone: z.string().max(50).optional(),
 
   // Expertise (mandatory)
-  expertiseDescription: z.string().max(800).optional(), // field_field_of_activity_descr * (max 800 chars)
+  expertiseDescription: z.string().trim().min(1, 'Expertise description is required').max(800).default(''),
   goalsToAchieve: z.string().max(800).optional(),
   goalsToContribute: z.string().max(800).optional(),
 
@@ -52,7 +52,6 @@ export const baseEntitySchema = z.object({
   // Taxonomy references
   countryId: z.string().uuid().optional(),
   clusterTypeId: z.string().uuid().optional(), // field_cluster_type *
-  organizationTypeId: z.string().uuid().optional(),
 
   // JRC Taxonomy relationships (at least one dimension required)
   thematicAreaIds: z.array(z.string().uuid()).optional(), // Knowledge domains

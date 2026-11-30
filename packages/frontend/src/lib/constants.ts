@@ -175,6 +175,6 @@ export const navigation = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
   { name: 'Taxonomies', href: '/taxonomies', icon: Tags },
   { name: 'Entities', href: '/entities', icon: Building2 },
-  { name: 'openXeco', href: '/openXeco', icon: Globe },
+  { name: 'openXeco', href: '/openxeco', icon: Globe },
   { name: 'Settings', href: '/settings', icon: Settings },
 ] as const

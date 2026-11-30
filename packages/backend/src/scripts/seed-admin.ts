@@ -1,6 +1,6 @@
 import { db } from '../config/database.js'
 import { users } from '../db/schema.js'
-import { hashPassword } from '../services/password.js'
+import { hashPassword } from '../utils/password.js'
 import { eq } from 'drizzle-orm'
 import { getLogger } from '@/utils/logger.js'
 

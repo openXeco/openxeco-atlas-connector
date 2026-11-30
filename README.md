@@ -1,58 +1,66 @@
-# OpenXeco ATLAS Connector
+# openXeco ATLAS Connector
 
-Current version: `0.2.0`
+Current version: `1.0.0`
 
-Manages cybersecurity cluster registrations and syncs them with
-the [European Cybersecurity ATLAS API](https://eccc-atlas.eu). Built for ECCC membership workflows.
+The openXeco ATLAS Connector helps manage cybersecurity cluster registrations for ECCC membership. Users can create
+registrations directly or import openXeco form submissions as drafts, then synchronize registrations with the
+[European Cybersecurity ATLAS API](https://eccc-atlas.eu).
 
 This project is part of [openXeco](https://github.com/openXeco) platform, and it's developed and maintained
 by [NC3 - The National Cybersecurity Competence Center Luxembourg](https://nc3.lu)
 
 ## Tech Stack
 
-- **Frontend**: Next.js, TailwindCSS, shadcn/ui, SWR
-- **Backend**: Node.js, Fastify, Drizzle ORM
-- **Database**: PostgreSQL
-- **Auth**: JWT access and refresh tokens in an encrypted HTTP-only session cookie, Argon2
-- **Deployment**: Docker Compose
+- **Frontend** — Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, and SWR
+- **Backend** — Node.js, TypeScript, Fastify, and Zod
+- **Database** — PostgreSQL with Drizzle ORM
+- **Deployment** — Docker Compose
 
 ## Quick Start (development)
 
 ### Prerequisites
 
 - Node.js 24 (see `.nvmrc`)
-- pnpm 11.9.0
+- pnpm 12
 - Docker with Docker Compose
+
+From the repository root, install dependencies and copy the example configuration:
 
 ```bash
 pnpm install
 cp .env.example .env
 ```
 
-Edit `.env` before starting the application. At minimum, replace `JWT_SECRET`, `FRONTEND_SECRET_KEY`, and the ATLAS
-connection placeholders. `FRONTEND_SECRET_KEY` must contain exactly 32 UTF-8 bytes.
+Generate two independent secrets with OpenSSL. Copy each command's output into the matching variable in `.env`.
+
+```bash
+openssl rand -hex 32     # JWT_SECRET (64 characters, minimum 32)
+openssl rand -base64 24  # FRONTEND_SECRET_KEY (exactly 32 UTF-8 bytes)
+```
+
+For ATLAS synchronization, replace the example ATLAS URL and credentials with those for your instance.
+For openXeco imports, set `OXE_BASE_URL` to your openXeco API URL and `OXE_FORM_ID` to the numeric ID of the registration form.
 
 ```bash
 docker compose up -d db      # start PostgreSQL
 pnpm dev                     # frontend: localhost:3000, backend: localhost:3001
 ```
 
-The backend applies committed database migrations automatically when it starts. After its first successful startup, run
-the following command in another terminal to create the initial administrator:
+To start the backend and frontend separately, run each command from the repository root in its own terminal:
+
+```bash
+pnpm dev:backend     # http://localhost:3001
+pnpm dev:frontend    # http://localhost:3000
+```
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` before creating the administrator. After the backend starts
+successfully and applies its migrations, run this command from the repository root in a second terminal:
 
 ```bash
 pnpm --filter @openxeco/atlas-connector-backend seed:admin
 ```
 
-The default login is `admin@atlas-connector.local` / `admin123456`. Override it with `ADMIN_EMAIL` and
-`ADMIN_PASSWORD`, or change the password immediately after the first login.
-
-To run the applications in separate terminals instead:
-
-```bash
-pnpm dev:backend     # localhost:3001
-pnpm dev:frontend    # localhost:3000
-```
+If you keep the example credentials, sign in with `admin@atlas-connector.local` and `admin123456`, then change the password.
 
 ## Project Structure
 
@@ -60,22 +68,23 @@ pnpm dev:frontend    # localhost:3000
 packages/
 ├── backend/
 │   └── src/
-│       ├── actions/                 # domain actions called by routes
+│       ├── actions/                 # domain actions, including ATLAS sync and openXeco import
 │       ├── app.ts                   # Fastify application bootstrap
 │       ├── config/                  # configuration and environment validation
-│       ├── db/                      # Drizzle schema and migrations
+│       ├── db/                      # Drizzle schema, relations, and migrations
 │       │   └── migrations/
 │       ├── index.ts                 # API entrypoint and migration startup
 │       ├── middleware/              # error handling and auth guards
-│       ├── routes/                  # auth, entities, import, settings, sync, taxonomies, users
+│       ├── routes/                  # auth, entities, health, openXeco, settings, sync, taxonomies, users
 │       ├── scripts/                 # seed and migration scripts
-│       ├── services/                # ATLAS, openXeco, auth, and sync services
-│       └── utils/                   # shared backend utilities
+│       ├── types.ts                 # shared backend types
+│       └── utils/                   # JWT, password, and other shared backend helpers
 └── frontend/
     ├── public/                      # Next.js public assets
+    │   └── fonts/                   # bundled fonts
     └── src/
         ├── app/                     # App Router pages, server actions, and route handlers
-        ├── assets/                  # imported images and fonts
+        ├── assets/                  # openXeco logos
         ├── components/              # Tailwind/shadcn UI components
         ├── data/                    # data helpers
         ├── lib/                     # API, session, SWR, and utility modules
@@ -88,27 +97,14 @@ packages/
 
 ### Authentication Flow
 
-1. **Login**: The backend validates the credentials and returns an access token, a refresh token, and the refresh-token
-   expiry in the response body.
-2. **Session**: The Next.js server encrypts both tokens with AES-256-GCM and stores the encrypted session in an
-   HTTP-only cookie (`SameSite=Strict`, `Secure` in production, scoped to `/`). Tokens are not exposed to browser-side
-   JavaScript.
-3. **Authenticated requests**: Next.js server actions and route handlers decrypt the session and send the access token
-   to the backend as an `Authorization: Bearer` header.
-4. **Refresh**: After a backend `401`, the Next.js server submits the refresh token in the `/auth/refresh` request body,
-   rotates both tokens, updates the encrypted cookie, and retries the request.
-5. **Logout**: The frontend deletes its session cookie. The backend logout endpoint is stateless and only acknowledges
-   an authenticated request.
-
-### Data Fetching
-
-Frontend pages use [SWR](https://swr.vercel.app/) with a shared `apiFetcher`.
+When a user signs in, the backend verifies their credentials. The frontend server stores the session in an encrypted
+cookie and uses it to make authenticated requests on the user’s behalf. It refreshes access when needed. Signing out
+clears the session cookie.
 
 ### Taxonomy Hierarchy
 
-Ten ATLAS taxonomy types are cached locally. ATLAS returns thematic areas as a flat list, so the application applies a
-maintained parent-child mapping during synchronization. Child records store the parent's **ATLAS UUID** in `parentId`
-(not the local database UUID). The `MultiSelect` component renders root items in bold and indents their children.
+The connector syncs taxonomies from ATLAS so users can classify registrations. The registration form groups thematic
+areas by knowledge domain and subdomain.
 
 ## Commands
 
@@ -117,6 +113,7 @@ maintained parent-child mapping during synchronization. Child records store the 
 pnpm lint
 pnpm lint:fix
 pnpm typecheck
+pnpm test
 pnpm build
 
 # backend maintenance
@@ -127,111 +124,83 @@ pnpm --filter @openxeco/atlas-connector-backend db:studio     # Drizzle Studio U
 pnpm --filter @openxeco/atlas-connector-backend seed:admin    # to be called only for first-user generation
 ```
 
-The backend runs committed migrations whenever it starts, so `db:migrate` does not need to be run separately in
-production.
+Drizzle reads `DATABASE_URL` from the shell environment and otherwise uses its localhost default. To use the local
+database configured in the root `.env`, run the command through `env-cmd` from the repository root. For example:
+
+```bash
+pnpm exec env-cmd -f .env -- pnpm --filter @openxeco/atlas-connector-backend db:migrate
+```
+
+> IMPORTANT: The backend runs committed migrations whenever it starts, so `db:migrate` does not need to be run separately.
 
 ## API
 
-All endpoints require an access-token Bearer header unless marked public.
-User and settings endpoints require an administrator token to be executed.
+With the backend running locally, open the interactive API reference at [http://localhost:3001/openapi](http://localhost:3001/openapi).
+It lists the available endpoints and shows which require a bearer token. Managing users and application settings requires an administrator account.
 
 ## ECCC Registration Fields
 
-The persisted entity model currently includes:
-- **Basic info**: name (English + national language), department
-- **Address**: country code (ISO 3166-1), city, street
-- **Contact**: email, phone, website, registration number
-- **Contact person**: first name, last name, email, position, phone
-- **Compliance**: Article 138 compliance, data sharing consent
-- **Structure**: headquarters flag, subsidiaries, majority shares
-- **Expertise**: description (800 char limit), goals to achieve/contribute
-- **Taxonomy dimensions**: thematic areas (knowledge domains and sub-domains), sectors, technologies, use cases, fields
-  of activity
-- **Workflow**:
-  - `status`: moderation state synchronized with ATLAS
-    - `syncStatus`: synchronization lifecycle state
-    - `syncCode`: optional reason associated with a failed synchronization
+Each registration records the organisation’s English and national-language names, department, cluster type, address,
+contact details, and designated contact person. It also captures headquarters and ownership details, expertise and goals,
+and classifications such as thematic areas, sectors, technologies, use cases, and fields of activity.
 
-Conditional validation applies; for example, `headquarterInfo` is required when `isHeadquarter` is false. Postal code,
-coordinates, description, logo URL, and organisation-type inputs are not currently persisted and should not be treated
-as supported fields.
-
-> **Note**: ATLAS names the compliance field "article 136", while this application stores it as "article 138". The
-> transformer maps the field during synchronization.
+The form records Article 138 compliance, data sharing and data protection consent, and confirmation that the form is
+complete. During synchronization, the connector maps its Article 138 field to the field named Article 136 in ATLAS.
 
 ## Entity Status and Synchronization
 
-The entity `status` field is the canonical moderation state. It is mapped to and from ATLAS's
-`moderation_state` field.
+**Registration status** tracks moderation. A registration can be saved as a draft, marked ready for publication, or
+marked for rejection. ATLAS can report that it has been published, rejected, or returned for revision.
 
-Supported entity statuses are:
-- `draft`
-- `ready_for_publication`
-- `published` (coming from ATLAS)
-- `to_be_rejected`
-- `rejected` (coming from ATLAS)
-- `revision_requested` (coming from ATLAS)
+**Synchronization status** tracks whether local changes have reached ATLAS. Creating or editing a registration marks
+it `pending_push`. A successful synchronization marks it `synced`. If synchronization fails, the connector records
+`failed` and, when available, indicates whether the records conflict or the linked ATLAS record could not be found.
 
-Entity creation and update requests currently accept `draft`, `ready_for_publication`, and `to_be_rejected`. Statuses
-received from ATLAS are stored in the same `status` field.
+## openXeco V1 Synchronization
 
-Supported synchronization statuses are:
-- `pending_push`: the entity was created or changed locally and needs to be pushed to ATLAS
-- `synced`: the entity was successfully synchronized with ATLAS
-- `failed`: the last synchronization attempt failed
+Connect to openXeco V1 and refresh the submissions list to fetch responses from the configured registration form.
+You can review each submission, correct its details before import, or reject it. Submissions that pass validation
+can also be imported in bulk.
 
-A failed synchronization can have an optional `syncCode`:
-- `conflict`: the local and remote entity data conflict
-- `not_found`: the entity identified by its `atlasId` could not be found
-- `null`: the failure has no specific application-level classification
-
-Here is a schematic flow of entity's state transitions:
-```text
-create/update ───────────────→ pending_push
-synced ── local update ──────→ pending_push
-failed ── update or retry ───→ pending_push
-
-pending_push ── success ─────→ synced
-pending_push ── failure ─────→ failed
-pull ────────── success ─────→ synced
-pull ────────── conflict ────→ failed (syncCode: conflict)
-```
+Each imported submission becomes a local draft registration. You can review the draft before synchronizing it with ATLAS.
 
 ## Deployment
 
-We recommend using [Docker](https://www.docker.com/).
+Both [docker-compose.dev.yml](./docker-compose.dev.yml) and [docker-compose.prod.yml](./docker-compose.prod.yml)
+run compiled applications. For local development with hot reload, follow [Quick Start](#quick-start-development).
 
-Check [docker-compose-dev.yml](./docker-compose.dev.yml) or [docker-compose-prod.yml](docker-compose.prod.yml) for
-examples on how to configure a development or production stack.
+For production, configure `.env` so `DATABASE_URL` points to the `db` service and `BACKEND_INTERNAL_URL` is
+`http://backend:3001`. Start the stack from the repository root.
 
-Once the production stack is running and the backend has applied its migrations, create the first user with:
-
-```shell
-docker compose -f docker-compose.prod.yml exec backend node dist/scripts/seed-admin.js
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-The command creates the default administrator. To protect the administrator login you have 2 alternatives:
-1. change its credentials immediately after the first login.
-2. override the seed credentials, and provide `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the backend container environment.
+After the backend applies its migrations, export `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your shell and pass them
+to the command that creates the first administrator.
+
+```bash
+docker compose -f docker-compose.prod.yml exec -e ADMIN_EMAIL -e ADMIN_PASSWORD backend node dist/scripts/seed-admin.js
+```
 
 ## Environment
 
-See `.env.example` for the available variables and notes about local versus full-Compose database URLs. Backend
-configuration is validated at startup, and placeholder URLs must be replaced with valid absolute URLs.
+See [.env.example](./.env.example) for configuration variables and example values for local development and Docker Compose.
 
 ## License
 
-BSD-2-Clause
+[BSD-2-Clause](./LICENSE)
 
 ## Contributing
 
 See [Contributing](./CONTRIBUTING.md)
 
+## AI usage
+
+We use AI tools to help write code and documentation for the openXeco ATLAS Connector. Human judgment guides what we build and how we build it. Before pushing changes, we carefully review every line of code, including code written with AI assistance.
+
 ## Roadmap
 
-- Sync features and fronted conflict resolution
-- Provide OPENAPI endpoint
-- Bulk import of multiple entities (JSON upload)
-- Improve the Authentication mechanism with MFA
-- Integration with openXeco CORE (V1)
-- Integration with openXeco CORE (V2) once released
+- Import multiple registrations from a JSON file.
+- Add multi-factor authentication (MFA).
+- Integrate with openXeco CORE V2 once available.

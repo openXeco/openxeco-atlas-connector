@@ -5,7 +5,7 @@ import { updateRemoteEntity } from '@/actions/atlas/internal/update-remote-entit
 import { createRemoteEntity } from '@/actions/atlas/internal/create-remote-entity.js'
 import { findCorrespondences } from '@/actions/atlas/internal/find-correspondences.js'
 import { toClusterInputFromEntity } from '@/actions/atlas/utils/transformers.js'
-import { canEntityBePushed } from '@/actions/entities/common.js'
+import { canEntityBePushed as canEntityBePushedMock } from '@/actions/entities/test-support/fakes.js'
 import {
   finalizeEntitySyncConflict,
   finalizeEntitySyncFailure,
@@ -35,9 +35,7 @@ vi.mock('@/actions/entities/get-entity.js', () => ({
   getEntity: vi.fn(),
 }))
 
-vi.mock('@/actions/entities/common.js', () => ({
-  canEntityBePushed: vi.fn(),
-}))
+vi.mock('@/actions/entities/common.js', () => import('@/actions/entities/test-support/fakes.js'))
 
 vi.mock('@/actions/atlas/internal/finalize-entity-sync.js', () => ({
   finalizeEntitySyncConflict: vi.fn(),
@@ -46,7 +44,6 @@ vi.mock('@/actions/atlas/internal/finalize-entity-sync.js', () => ({
 }))
 
 const getEntityMock = vi.mocked(getEntity)
-const canEntityBePushedMock = vi.mocked(canEntityBePushed)
 const updateRemoteEntityMock = vi.mocked(updateRemoteEntity)
 const createRemoteEntityMock = vi.mocked(createRemoteEntity)
 const findCorrespondencesMock = vi.mocked(findCorrespondences)
@@ -220,9 +217,11 @@ describe('pushEntity', () => {
         entityId: 'entity-1',
       },
     })
+
     if (result.success && result.data.code === 'selection_required') {
       expect(result.data.candidates[0]).not.toHaveProperty('countryCode')
     }
+
     expect(finalizeEntitySyncSuccessMock).not.toHaveBeenCalled()
     expect(finalizeEntitySyncFailureMock).not.toHaveBeenCalled()
   })
@@ -285,12 +284,15 @@ describe('pushEntity', () => {
         entityId: 'entity-1',
       },
     })
+
     if (result.success && result.data.code === 'selection_required') {
       expect(result.data.candidates).toHaveLength(2)
+
       for (const correspondence of result.data.candidates) {
         expect(correspondence).not.toHaveProperty('countryCode')
       }
     }
+
     expect(createRemoteEntityMock).not.toHaveBeenCalled()
     expect(finalizeEntitySyncSuccessMock).not.toHaveBeenCalled()
     expect(finalizeEntitySyncConflictMock).not.toHaveBeenCalled()

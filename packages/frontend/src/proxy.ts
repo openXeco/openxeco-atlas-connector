@@ -11,7 +11,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  if (hasSession && request.nextUrl.pathname === '/login') {
+  if (request.method === 'GET' && hasSession && request.nextUrl.pathname === '/login') {
     const url = request.nextUrl.clone()
     url.pathname = '/'
     return NextResponse.redirect(url)

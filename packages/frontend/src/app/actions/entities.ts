@@ -210,14 +210,6 @@ async function forceSyncEntity(formData: FormData, operation: 'force-push' | 'fo
   }
 }
 
-export async function getEntity(id: string): Promise<{ entity: Entity }> {
-  const apiClient = getApiClient()
-
-  const entityRes = await apiClient.get<{ data: Entity }>(`/entities/${id}`, { credentials: 'include' })
-
-  return { entity: entityRes.data }
-}
-
 const parseEntity = (formData: FormData): EntityFormData => {
   return parseFormData<EntityFormData>(formData, {
     booleans: [

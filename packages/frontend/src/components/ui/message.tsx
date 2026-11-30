@@ -5,23 +5,23 @@ import React from 'react'
 interface MessageProps {
   message?: string
   success: boolean
-  duration?: number
+  durationSec?: number
 }
 
-export function Message({ children, message, success, duration = 3 }: React.PropsWithChildren<MessageProps>) {
+export function Message({ children, message, success, durationSec = 3 }: React.PropsWithChildren<MessageProps>) {
   const [isVisible, setIsVisible] = React.useState(true)
 
   React.useEffect(() => {
-    if (duration === 99) {
+    if (durationSec === 99) {
       return
     }
 
     const timeout = setTimeout(() => {
       setIsVisible(false)
-    }, duration * 1000)
+    }, durationSec * 1000)
 
     return () => clearTimeout(timeout)
-  }, [duration])
+  }, [durationSec])
 
   if (!isVisible) {
     return undefined

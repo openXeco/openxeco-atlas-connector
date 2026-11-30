@@ -52,9 +52,13 @@ export const checkConflicts = async ({
     for (const field of conflictFields) {
       const type = taxonomyTypes[field]
       const value = remote[field]
-      if (!type || value == null) continue
+      if (!type || value == null) {
+        continue
+      }
       for (const atlasId of Array.isArray(value) ? value : [value]) {
-        if (typeof atlasId === 'string') taxonomyTypeById.set(atlasId, type)
+        if (typeof atlasId === 'string') {
+          taxonomyTypeById.set(atlasId, type)
+        }
       }
     }
 
@@ -71,7 +75,9 @@ export const checkConflicts = async ({
       data: Object.fromEntries(
         conflictFields.map((field) => {
           const value = remote[field] ?? null
-          if (!taxonomyTypes[field] || value === null) return [field, value]
+          if (!taxonomyTypes[field] || value === null) {
+            return [field, value]
+          }
           return [field, Array.isArray(value) ? value.map((id) => names.get(id)) : names.get(String(value))]
         }),
       ),

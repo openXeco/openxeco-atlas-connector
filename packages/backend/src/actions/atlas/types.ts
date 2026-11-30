@@ -163,7 +163,6 @@ export type AtlasCluster = AtlasClusterInput & {
 
   // Taxonomy references
   countryId?: string
-  organizationTypeId?: string
 
   // Timestamps
   updatedAt?: string // ATLAS 'changed' attribute (ISO date string)

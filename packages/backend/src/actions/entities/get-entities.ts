@@ -1,7 +1,6 @@
 import { eq, and, desc } from 'drizzle-orm'
 import { entities, type Entity } from '@/db/schema.js'
 import { count as countFn } from 'drizzle-orm/sql/functions/aggregate'
-import { atlasClient } from '@/services/atlas/client.js'
 
 import type { ActionArgsWithDb, ActionResult, PaginatedResult } from '@/types.js'
 import type { ListQuery } from '@/actions/entities/types.js'
@@ -49,19 +48,4 @@ export const getEntities = async ({
       message: (e as Error).message,
     }
   }
-}
-
-export const getRemoteEntities = async (atlasIds: string[]) => {
-  const remoteEntities = await atlasClient.getClusters({
-    filter: {
-      id: {
-        condition: {
-          path: 'id',
-          operator: 'IN',
-          value: atlasIds,
-        },
-      },
-    },
-  })
-  return remoteEntities.data || []
 }

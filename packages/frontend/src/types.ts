@@ -88,7 +88,6 @@ export interface Entity {
   registrationNumber: string | null
   countryId: string | null
   clusterTypeId: string | null
-  organizationTypeId: string | null
   website: string | null
   isHeadquarter: boolean | null
   headquarterInfo: string | null
@@ -213,3 +212,120 @@ export type GeneralSettings = {
 export type CheckConflictsState =
   | { success: true; message: string; data: Record<string, unknown> }
   | { success: false; error: string }
+
+export type OxeConnectionStatusResponse = {
+  success: boolean
+  data: {
+    connected: boolean
+    email: string | null
+  }
+}
+
+export type OxeLog = {
+  id: string
+  operation: 'connect' | 'check-questions' | 'check-submissions' | 'import' | 'import-multiple' | 'reject'
+  level: 'info' | 'warn' | 'error' | 'success'
+  message: string
+  details: Record<string, unknown> | OxeQuestionsResult
+  createdAt: string
+}
+
+export type OxeQuestionsResult = {
+  success: boolean
+  total: number
+  missing: string[]
+  removed: string[]
+  taxonomies: {
+    questionRef: string
+    taxonomyType: string | null
+    success: boolean
+    total: number
+    missing: string[]
+    removed: string[]
+    ambiguous: string[]
+    error?: string
+  }[]
+}
+
+export type OxeSubmissionsResult = {
+  inserted: number
+  updated: number
+  valid: number
+  invalid: number
+  skippedProcessed: number
+  skippedIncomplete: number
+  removedIncomplete: number
+  removed: number
+  failed: number
+  failures: { sourceUserId: number; reason: string }[]
+}
+
+// Field Mapping Types
+export type OxeFieldType = 'string' | 'boolean' | 'taxonomy_single' | 'taxonomy_multi' | 'conditional_string'
+
+export type OxeLocalQuestion = {
+  label: string
+  questionRef: string
+  entityField: string
+  fieldType: OxeFieldType
+  taxonomyType?: string
+  taxonomyParentAtlasId?: string
+  conditionalOn?: string
+  conditionalValue?: boolean
+  children?: OxeLocalQuestion[]
+}
+
+export type OxeValidationIssue = {
+  field: string
+  message: string
+  code: string
+  questionRef?: string
+  questionRefs?: string[]
+  relatedQuestionRefs?: string[]
+}
+
+export type OxeAnswer = {
+  form_question_id: number
+  id: number
+  questionRef: string | null
+  value: string
+  field: string | null
+}
+
+export type OxeSubmission = {
+  id: string
+  sourceUserId: number
+  companyName: string
+  userEmail: string
+  answers: OxeAnswer[]
+  importStatus: 'imported' | 'pending' | 'rejected'
+  entityId?: string | null
+  entity?: {
+    id: string
+    name: string
+  }
+  validationStatus: 'valid' | 'invalid'
+  validationIssues?: {
+    errors: OxeValidationIssue[]
+    warnings: OxeValidationIssue[]
+  }
+  submissionDate: string
+  fetchedBy: string
+  lastFetchedAt: string
+  fetchedByUser?: {
+    id: string
+    email: string
+  }
+  processedByUser?: {
+    id: string
+    email: string
+  }
+  processedAt: string | null
+  processedBy: string | null
+  processedByEmail?: string | null
+  rejectionReason: string | null
+}
+
+export type OxeSubmissionDetail = OxeSubmission & {
+  prefill: Partial<Omit<EntityFormData, 'status'>> & { status: 'draft' }
+}

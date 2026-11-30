@@ -70,8 +70,7 @@ class AtlasClient {
     }
 
     if (this.authToken) {
-      const authScheme = this.config.username && this.config.password ? 'Basic' : 'Bearer'
-      headers.Authorization = `${authScheme} ${this.authToken}`
+      headers.Authorization = `Basic ${this.authToken}`
     }
 
     const fetchOptions: RequestInit = {

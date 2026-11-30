@@ -2,14 +2,16 @@ import { NextResponse } from 'next/server'
 import { handleRouteError } from '@/lib/errors'
 import { logger } from '@/lib/logger'
 import { getApiClient } from '@/lib/api-client'
+import type { OxeConnectionStatusResponse } from '@/types'
 
 export async function GET() {
   try {
     const apiClient = getApiClient()
-    const response = await apiClient.get<{ success: boolean }>('/openxeco', { credentials: 'include' })
+    const response = await apiClient.get<OxeConnectionStatusResponse>('/openxeco', { credentials: 'include' })
 
-    return NextResponse.json({ success: response.success })
+    return NextResponse.json(response)
   } catch (e) {
-    return NextResponse.json(handleRouteError(e, logger))
+    const error = handleRouteError(e, logger)
+    return NextResponse.json(error, { status: error.statusCode })
   }
 }

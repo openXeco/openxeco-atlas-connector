@@ -133,7 +133,8 @@ export function ActionButton({
   pending,
   state,
   hiddenFields,
-}: ActionButtonProps) {
+  className = '',
+}: React.HTMLAttributes<HTMLDivElement> & ActionButtonProps) {
   const uiProps = getDefaultUI({ variant, label, syncingLabel })
 
   const handleClick: React.MouseEventHandler<HTMLButtonElement> = (e) => {
@@ -149,7 +150,7 @@ export function ActionButton({
   }
 
   return (
-    <form action={formAction} className='flex flex-col items-end'>
+    <form action={formAction} className={className}>
       {hiddenFields}
 
       <Button
@@ -164,7 +165,11 @@ export function ActionButton({
       </Button>
 
       {state?.success !== undefined && !pending && !uiProps.hideStatusMessage && (
-        <Message message={(state.success ? state.message : state.error) || ''} success={state.success} duration={5} />
+        <Message
+          message={(state.success ? state.message : state.error) || ''}
+          success={state.success}
+          durationSec={5}
+        />
       )}
     </form>
   )

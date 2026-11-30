@@ -1,34 +1,53 @@
 import { OxeClient } from '@/actions/openxeco/utils/openxeco-client.js'
-import type { OxeSession, OxeCredentials, OxeQueryParams, OxeClientConfig } from '@/actions/openxeco/types.js'
-import { OxeAuthenticationError } from '@/actions/openxeco/utils/openxeco-api-error.js'
+import type {
+  OxeSession,
+  OxeCredentials,
+  OxeQueryParams,
+  OxeClientConfig,
+  OxeConnectionStatus,
+} from '@/actions/openxeco/types.js'
+import { OxeApiError, OxeAuthenticationError } from '@/actions/openxeco/utils/openxeco-api-error.js'
 import type { Env, Logger } from '@/types.js'
 
 class OxeSessionManager {
-  private readonly sessions = new Map<string, OxeSession>()
+  private readonly sessions = new Map<string, { session: OxeSession; email: string }>()
 
   constructor(private readonly client: OxeClient) {}
 
-  async login(userId: string, credentials: OxeCredentials): Promise<void> {
+  async connect(userId: string, credentials: OxeCredentials): Promise<void> {
     const session = await this.client.login(credentials)
-    this.sessions.set(userId, session)
+    this.sessions.set(userId, { session, email: credentials.email })
   }
 
-  async get<R>(userId: string, path: string, params?: OxeQueryParams): Promise<R> {
-    const session = this.sessions.get(userId)
-
-    if (!session) {
-      throw new OxeAuthenticationError()
-    }
-
-    return await this.client.get<R>(session, path, params)
-  }
-
-  logout(userId: string): void {
+  disconnect(userId: string): void {
     this.sessions.delete(userId)
   }
 
-  isLogged(userId: string): boolean {
-    return this.sessions.has(userId)
+  async get<R>(userId: string, path: string, params?: OxeQueryParams): Promise<R> {
+    const connection = this.sessions.get(userId)
+
+    if (!connection) {
+      throw new OxeAuthenticationError()
+    }
+
+    try {
+      return await this.client.get<R>(connection.session, path, params)
+    } catch (error) {
+      if (error instanceof OxeApiError && error.status === 401 && this.sessions.get(userId) === connection) {
+        this.sessions.delete(userId)
+      }
+
+      throw error
+    }
+  }
+
+  getConnectionStatus(userId: string): OxeConnectionStatus {
+    const connection = this.sessions.get(userId)
+
+    return {
+      connected: !!connection,
+      email: connection?.email ?? null,
+    }
   }
 }
 

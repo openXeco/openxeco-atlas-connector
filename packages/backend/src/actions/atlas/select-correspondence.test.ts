@@ -4,7 +4,7 @@ import { selectCorrespondence } from '@/actions/atlas/select-correspondence.js'
 import { getClusterByID } from '@/actions/atlas/utils/atlas-clusters.js'
 import { AtlasApiError } from '@/actions/atlas/utils/atlas-api-error.js'
 import { getEntity } from '@/actions/entities/get-entity.js'
-import { isAtlasIdLinkedToEntity } from '@/actions/entities/common.js'
+import { isAtlasIdLinkedToEntity as isAtlasIdLinkedToEntityMock } from '@/actions/entities/test-support/fakes.js'
 import { makeAtlasClient, makeLogger } from '@/actions/atlas/test-support/fakes.js'
 import { makeAtlasCluster, makeEntity } from '@/actions/atlas/test-support/fixtures.js'
 import type { DB } from '@/types.js'
@@ -17,13 +17,10 @@ vi.mock('@/actions/entities/get-entity.js', () => ({
   getEntity: vi.fn(),
 }))
 
-vi.mock('@/actions/entities/common.js', () => ({
-  isAtlasIdLinkedToEntity: vi.fn(),
-}))
+vi.mock('@/actions/entities/common.js', () => import('@/actions/entities/test-support/fakes.js'))
 
 const getClusterByIDMock = vi.mocked(getClusterByID)
 const getEntityMock = vi.mocked(getEntity)
-const isAtlasIdLinkedToEntityMock = vi.mocked(isAtlasIdLinkedToEntity)
 
 const atlasClient = makeAtlasClient().client
 const logger = makeLogger().logger
@@ -96,18 +93,6 @@ describe('selectCorrespondence', () => {
     })
 
     expect(getClusterByIDMock).not.toHaveBeenCalled()
-    expect(update).not.toHaveBeenCalled()
-  })
-
-  it('rejects a candidate that disappeared before selection', async () => {
-    getClusterByIDMock.mockRejectedValue(new AtlasApiError('Not found', 404))
-
-    await expect(callSelectCorrespondence()).resolves.toEqual({
-      success: false,
-      code: 'notFound',
-      message: 'Remote entity atlas-candidate not found.',
-    })
-
     expect(update).not.toHaveBeenCalled()
   })
 

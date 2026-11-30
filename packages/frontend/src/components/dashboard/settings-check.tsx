@@ -7,14 +7,22 @@ import { apiFetcher, swrDefaultOptions } from '@/lib/swr'
 import { Message } from '@/components/ui/message'
 
 export const SettingsCheck = () => {
-  const { data, isLoading } = useSWR<{ data: { general: GeneralSettings } }>('/api/settings', apiFetcher)
+  const { data, error, isLoading } = useSWR<{ data: { general: GeneralSettings } }>('/api/settings', apiFetcher)
   const { data: countriesData, isLoading: countriesLoading } = useSWR<{ data: Taxonomy[] }>(
     '/api/taxonomies/country',
     apiFetcher,
     swrDefaultOptions,
   )
 
-  const settings = data?.data.general
+  if (error) {
+    return (
+      <p role='status' className='my-4 text-sm text-muted-foreground'>
+        Unable to load general settings.
+      </p>
+    )
+  }
+
+  const settings = data?.data?.general
   const countries = countriesData?.data || []
 
   if (isLoading || countriesLoading) {
@@ -33,7 +41,7 @@ export const SettingsCheck = () => {
 
   return (
     <div className={'my-4'}>
-      <Message success={false} duration={99}>
+      <Message success={false} durationSec={99}>
         Warning: before creating entities, please set a country in the{' '}
         <Link variant={'link'} href={'/settings'}>
           Settings {'>'} General

@@ -13,6 +13,7 @@ export async function GET() {
 
     return NextResponse.json({ data: { general: generalResponse } })
   } catch (e) {
-    return NextResponse.json(handleRouteError(e, logger))
+    const error = handleRouteError(e, logger)
+    return NextResponse.json(error, { status: error.statusCode })
   }
 }

@@ -1,5 +1,17 @@
-import { uuid, varchar, text, timestamp, jsonb, boolean, index, uniqueIndex, pgTable } from 'drizzle-orm/pg-core'
+import {
+  uuid,
+  varchar,
+  text,
+  timestamp,
+  jsonb,
+  boolean,
+  index,
+  uniqueIndex,
+  pgTable,
+  integer,
+} from 'drizzle-orm/pg-core'
 import { SYNC_CODES, SYNC_STATUSES, ENTITY_STATUSES } from '@/config/constants.js'
+import { OXE_LOG_LEVELS, OXE_OPERATIONS } from '@/actions/openxeco/constants.js'
 
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -227,7 +239,51 @@ export const atlasConfig = pgTable('atlas_config', {
   updatedAt: timestamp('updated_at').defaultNow(),
 })
 
+export const oxeSubmissions = pgTable(
+  'oxe_submissions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sourceUserId: integer('source_user_id').notNull(),
+    answers: jsonb('answers').notNull(),
+    companyName: varchar('company_name', { length: 255 }).notNull(),
+    userEmail: varchar('user_email', { length: 255 }).notNull(),
+    submissionDate: timestamp('submission_date').notNull(),
+    validationStatus: varchar('validation_status', { enum: ['valid', 'invalid'] }).default('invalid'),
+    validationIssues: jsonb('validation_issues'),
+    importStatus: varchar('import_status', { enum: ['imported', 'pending', 'rejected'] })
+      .default('pending')
+      .notNull(),
+    entityId: uuid('entity_id').references(() => entities.id, { onDelete: 'set null' }),
+    lastFetchedAt: timestamp('last_fetched_at').defaultNow(),
+    fetchedBy: uuid('fetched_by').references(() => users.id, { onDelete: 'set null' }),
+    processedBy: uuid('processed_by').references(() => users.id, { onDelete: 'set null' }),
+    processedAt: timestamp('processed_at'),
+    rejectionReason: text('rejection_reason'),
+  },
+  (table) => [
+    uniqueIndex('oxe_candidate_source_user_id_idx').on(table.sourceUserId),
+    index('oxe_candidate_entity_id_idx').on(table.entityId),
+    index('oxe_candidate_last_fetched_at_idx').on(table.lastFetchedAt),
+    index('oxe_candidate_processed_at_idx').on(table.processedAt),
+  ],
+)
+
+export const oxeLogs = pgTable(
+  'oxe_logs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    operation: varchar('operation', { enum: OXE_OPERATIONS }).notNull(),
+    level: varchar('level', { enum: OXE_LOG_LEVELS }).notNull(),
+    message: varchar('message', { length: 255 }).notNull(),
+    details: jsonb('details'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [index('oxe_log_created_at_idx').on(table.createdAt)],
+)
+
 export type User = typeof users.$inferSelect
 export type Taxonomy = typeof taxonomies.$inferSelect
 export type Entity = typeof entities.$inferSelect
 export type SyncLog = typeof syncLogs.$inferSelect
+export type OxeSubmission = typeof oxeSubmissions.$inferSelect
+export type OxeLog = typeof oxeLogs.$inferSelect
