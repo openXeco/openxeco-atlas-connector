@@ -29,7 +29,7 @@ async function seedAdmin() {
     })
 
     logger.info(`✓ Admin user created successfully: ${ADMIN_EMAIL}`)
-    logger.info(`  Password: ${ADMIN_PASSWORD}`)
+    logger.info('  Password: [the value of env.ADMIN_PASSWORD or admin123456 if not set]')
     logger.warn('  ⚠️  Please change the password after first login!')
   } catch (error) {
     logger.error(error as Error, 'Failed to seed admin user:')
