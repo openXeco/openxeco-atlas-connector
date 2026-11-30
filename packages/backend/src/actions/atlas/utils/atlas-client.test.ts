@@ -4,6 +4,7 @@ import type { AtlasClient } from '@/actions/atlas/types.js'
 import { makeLogger } from '@/actions/atlas/test-support/fakes.js'
 import { ExternalApiError } from '@/actions/shared/api-error.js'
 import { request } from '@/actions/shared/api-request.js'
+import { getTestEnvironment } from '@/test-support/fixtures.js'
 
 vi.mock('@/actions/shared/api-request.js', () => ({
   request: vi.fn(),
@@ -15,21 +16,7 @@ const requestMock = vi.mocked(request)
 
 const logger = makeLogger().logger
 
-const appConfig: Env = {
-  NODE_ENV: 'test',
-  PORT: 3001,
-  HOST: '127.0.0.1',
-  DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-  JWT_SECRET: 'test-secret-that-is-at-least-32-characters',
-  JWT_EXPIRES_IN: '5m',
-  JWT_REFRESH_EXPIRES_IN: '7d',
-  ATLAS_BASE_URL: 'https://atlas.example/api',
-  OXE_BASE_URL: 'https://openxeco.example.test/',
-  OXE_FORM_ID: 10,
-  ATLAS_API_KEY: 'atlas-api-key',
-  ATLAS_USERNAME: 'atlas-user',
-  ATLAS_PASSWORD: 'atlas-password',
-}
+const appConfig: Env = getTestEnvironment()
 
 describe('AtlasClient', () => {
   let client: Client

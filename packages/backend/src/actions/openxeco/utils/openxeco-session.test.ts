@@ -3,6 +3,7 @@ import type { Env } from '@/types.js'
 import type { OxeSessionManager } from '@/actions/openxeco/types.js'
 import { OxeAuthenticationError } from '@/actions/openxeco/utils/openxeco-api-error.js'
 import { makeLogger } from '@/actions/atlas/test-support/fakes.js'
+import { getTestEnvironment } from '@/test-support/fixtures.js'
 
 const clientMock = vi.hoisted(() => ({
   login: vi.fn(),
@@ -16,19 +17,7 @@ vi.mock('@/actions/openxeco/utils/openxeco-client.js', () => ({
   },
 }))
 
-const appConfig: Env = {
-  NODE_ENV: 'test',
-  PORT: 3001,
-  HOST: '127.0.0.1',
-  DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-  JWT_SECRET: 'test-secret-that-is-at-least-32-characters',
-  JWT_EXPIRES_IN: '5m',
-  JWT_REFRESH_EXPIRES_IN: '7d',
-  ATLAS_BASE_URL: 'https://atlas.example/api',
-  ATLAS_API_KEY: 'atlas-api-key',
-  OXE_BASE_URL: 'https://openxeco.example.test/api/',
-  OXE_FORM_ID: 10,
-}
+const appConfig: Env = getTestEnvironment()
 const logger = makeLogger().logger
 const credentialsA = { email: 'a@example.test', password: 'password-a' }
 const credentialsB = { email: 'b@example.test', password: 'password-b' }
