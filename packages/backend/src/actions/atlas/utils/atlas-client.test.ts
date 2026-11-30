@@ -16,7 +16,11 @@ const requestMock = vi.mocked(request)
 
 const logger = makeLogger().logger
 
-const appConfig: Env = getTestEnvironment()
+const appConfig: Env = getTestEnvironment({
+  ATLAS_API_KEY: 'atlas-api-key',
+  ATLAS_USERNAME: 'atlas-user',
+  ATLAS_PASSWORD: 'atlas-password',
+})
 
 describe('AtlasClient', () => {
   let client: Client

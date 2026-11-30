@@ -1,6 +1,6 @@
 import type { Env } from '../types.js'
 
-export const getTestEnvironment = (overrides?: Env): Env => ({
+export const getTestEnvironment = (overrides?: Partial<Env>): Env => ({
   NODE_ENV: 'test',
   PORT: 3001,
   HOST: '127.0.0.1',
