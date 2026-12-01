@@ -127,7 +127,7 @@ export class OxeClient {
     let accessToken: string | undefined
     let refreshToken: string | undefined
 
-    console.log('RESPONSE ***', response)
+    console.log('RESPONSE ***', response.headers.getSetCookie())
 
     for (const setCookie of response.headers.getSetCookie()) {
       accessToken ??= this._extractCookie(setCookie, 'access_token_cookie')
