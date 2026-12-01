@@ -6,20 +6,6 @@ export interface ExternalApiError extends Error {
   readonly errors?: unknown[]
 }
 
-export type ExternalApiRequestParams = {
-  method: string
-  path: string
-  options?: unknown
-  maxRetries?: number
-  prepareAuthentication?: CallableFunction
-  buildUrl?: (path: string, params?: unknown) => URL
-}
-
-export type ExternalApiResponse<T, E> = {
-  data?: T | null
-  errors?: E[]
-}
-
 export type ExternalApiRequestOptions<R> = {
   fetchOptions?: RequestInit
   logger: Logger

@@ -170,11 +170,6 @@ export type AtlasCluster = AtlasClusterInput & {
   metadata?: Record<string, unknown>
 }
 
-export type PushEntityInput = {
-  entityId: string
-  userId?: string
-}
-
 export type PushEntityResult =
   | {
       code: 'synced'

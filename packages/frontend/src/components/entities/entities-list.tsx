@@ -1,12 +1,12 @@
 'use client'
 
+import React from 'react'
 import { CardHeader, CardTitle, CardDescription, CardContent, Card } from '@/components/ui/card'
 import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import useSWR from 'swr'
-import type { Entity, EntityListParams } from '@/types'
+import type { Entity } from '@/types'
 import { apiFetcher, swrDefaultOptions } from '@/lib/swr'
-import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { deleteEntity } from '@/app/actions/entities'
 import { DataTable } from '@/components/ui/data-table'
@@ -14,34 +14,9 @@ import { columns } from '@/components/entities/entity-table/columns'
 
 export const EntitiesList = () => {
   const router = useRouter()
-  const [searchQuery, setSearchQuery] = useState('')
-  const [filters, _setFilters] = useState<EntityListParams>({
-    page: 1,
-    limit: 10,
-  })
+  const [searchQuery, setSearchQuery] = React.useState('')
 
-  const params = new URLSearchParams()
-  if (filters.page) {
-    params.append('page', filters.page.toString())
-  }
-
-  if (filters.limit) {
-    params.append('limit', filters.limit.toString())
-  }
-
-  if (filters.status) {
-    params.append('status', filters.status)
-  }
-
-  if (filters.syncStatus) {
-    params.append('syncStatus', filters.syncStatus)
-  }
-
-  const { data, error, mutate } = useSWR<{ data: Entity[] }>(
-    `/api/entities?${params.toString()}`,
-    apiFetcher,
-    swrDefaultOptions,
-  )
+  const { data, error, mutate } = useSWR<{ data: Entity[] }>('/api/entities', apiFetcher, swrDefaultOptions)
 
   const entities = data?.data ?? []
 

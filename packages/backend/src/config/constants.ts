@@ -49,10 +49,6 @@ export const replies: Record<string, BasicErrorResponse> = {
 
 /** Settings **/
 export const SETTINGS_KEYS = {
-  ATLAS_BASE_URL: 'atlas_base_url',
-  ATLAS_API_KEY: 'atlas_api_key',
-  ATLAS_USERNAME: 'atlas_username',
-  ATLAS_PASSWORD: 'atlas_password',
   APP_NAME: 'app_name',
   AUTO_SYNC_ON_PUBLISH: 'auto_sync_on_publish',
   SYNC_CONFLICT_RESOLUTION: 'sync_conflict_resolution',

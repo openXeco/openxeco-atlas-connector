@@ -29,14 +29,14 @@ export function SubmissionSuccessMessage() {
     <div ref={(notice) => notice?.scrollIntoView({ block: 'nearest' })} role='status'>
       <Message success durationSec={8}>
         {result.outcome === 'imported' ? (
-          <>
-            Submission imported as a draft.{' '}
+          <div className={'flex gap-2 items-center'}>
+            Submission imported as a draft.
             {result.entityId && (
-              <Link href={`/entities/${encodeURIComponent(result.entityId)}`} variant='link' size='icon'>
+              <Link href={`/entities/${encodeURIComponent(result.entityId)}`} variant='link'>
                 View entity
               </Link>
             )}
-          </>
+          </div>
         ) : (
           'Submission rejected.'
         )}

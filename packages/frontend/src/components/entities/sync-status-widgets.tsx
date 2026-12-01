@@ -13,13 +13,24 @@ export const SyncStatusWidgets = () => {
   }>('/api/sync/status', apiFetcher, swrDefaultOptions)
 
   const status = data?.data
-  const synced = Number(status?.sync?.synced ?? 0)
-  const pendingPush = Number(status?.sync?.pending_push ?? 0)
-  const failed = Number(status?.sync?.failed ?? 0)
+
+  if (error) {
+    return (
+      <Message
+        message={'Failed to load the sync status. Please check the backend logs'}
+        success={false}
+        durationSec={99}
+      />
+    )
+  }
 
   if (!status || isLoading) {
     return <>Loading...</>
   }
+
+  const synced = Number(status.sync?.synced ?? 0)
+  const pendingPush = Number(status.sync?.pending_push ?? 0)
+  const failed = Number(status.sync?.failed ?? 0)
 
   const cards: FullCardProps[] = [
     {
@@ -52,20 +63,10 @@ export const SyncStatusWidgets = () => {
   ]
 
   return (
-    <>
-      {!status || error ? (
-        <Message
-          message={'Failed to load the sync status. Please check the backend logs'}
-          success={false}
-          durationSec={99}
-        />
-      ) : (
-        <div className='mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
-          {cards.map((cardProps) => {
-            return <FullCard key={cardProps.title} {...cardProps} />
-          })}
-        </div>
-      )}
-    </>
+    <div className='mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
+      {cards.map((cardProps) => (
+        <FullCard key={cardProps.title} {...cardProps} />
+      ))}
+    </div>
   )
 }

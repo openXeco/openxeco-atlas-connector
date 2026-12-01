@@ -30,9 +30,11 @@ export function Message({ children, message, success, durationSec = 3 }: React.P
   return (
     <div>
       {success ? (
-        <div className='rounded-md bg-green-500/10 py-2 px-4 text-sm text-green-700'>{children || message}</div>
+        <div className='rounded-md bg-green-500/10 py-2 px-4 text-sm text-green-700 flex'>{children || message}</div>
       ) : (
-        <div className='rounded-md bg-destructive/10 py-2 px-4 text-sm text-destructive'>{children || message}</div>
+        <div className='rounded-md bg-destructive/10 py-2 px-4 text-sm text-destructive flex'>
+          {children || message}
+        </div>
       )}
     </div>
   )

@@ -15,17 +15,34 @@ export async function entityRoutes(fastify: FastifyInstance): Promise<void> {
     {
       schema: {
         tags: ['entities'],
-        description: 'List entities with pagination and optional moderation and synchronization status filters.',
+        description:
+          'List entities with optional pagination, moderation and synchronization status filters. With the querystring variable `paginate=false` the endpoint returns all entities in the database',
+        querystring: {
+          type: 'object',
+          properties: {
+            paginate: { type: 'boolean', default: false },
+            page: { type: 'number', minimum: 1 },
+            limit: { type: 'number', minimum: 1 },
+            status: { type: 'string' },
+            syncStatus: { type: 'string' },
+          },
+        },
       },
       preHandler: authenticate,
     },
     async (request, reply) => {
       try {
-        const { page, limit, status, syncStatus } = listQuerySchema.parse(request.query)
+        const { paginate, ...props } = listQuerySchema.parse(request.query)
 
-        const response = await actions.list({ page, limit, status, syncStatus })
+        if (paginate) {
+          const response = await actions.paginate(props)
 
-        return reply.send({ ...response.data })
+          return reply.send({ ...response.data })
+        }
+
+        const response = await actions.list()
+
+        return reply.send({ data: response.data })
       } catch (error) {
         return handleRouteError(error, reply, fastify.log)
       }
