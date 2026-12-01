@@ -69,6 +69,7 @@ export const getOxeSessionManager = ({
     const config: OxeClientConfig = {
       baseUrl: new URL(appConfig.OXE_BASE_URL),
       httpsProxy: appConfig.HTTPS_PROXY,
+      origin: appConfig.FRONTEND_URL,
       ...overrideOxeConfig,
     }
 
