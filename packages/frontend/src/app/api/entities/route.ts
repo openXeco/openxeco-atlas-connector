@@ -3,19 +3,18 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getApiClient } from '@/lib/api-client'
 import type { Entity } from '@/types'
+import { handleRouteError } from '@/lib/errors'
+import { logger } from '@/lib/logger'
 
-export async function GET(req: NextRequest) {
+export async function GET(_req: NextRequest) {
   try {
     const apiClient = getApiClient()
-    const response = await apiClient.get<{ data: Entity[] }>(`/entities?${req.nextUrl.searchParams.toString()}`, {
+    const response = await apiClient.get<{ data: Entity[] }>('/entities', {
       credentials: 'include',
     })
 
     return NextResponse.json({ data: response.data })
   } catch (e) {
-    return NextResponse.json(
-      { message: `Unable to get the sync status. Reason: ${(e as Error).message}` },
-      { status: 500 },
-    )
+    return NextResponse.json(handleRouteError(e, logger))
   }
 }

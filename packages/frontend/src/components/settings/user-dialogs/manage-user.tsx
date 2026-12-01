@@ -49,7 +49,7 @@ export const ManageUserDialog = ({ open, user, onOpenChangeAction, onSuccessActi
 
           {isEditing && <input type={'hidden'} name={'id'} defaultValue={user?.id} />}
 
-          {error && <Message message={error} success={false} duration={99} />}
+          {error && <Message message={error} success={false} durationSec={99} />}
 
           <div className='grid py-4'>
             <Label className={'flex flex-col gap-2'}>

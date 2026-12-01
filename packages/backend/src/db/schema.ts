@@ -1,4 +1,17 @@
-import { pgTable, uuid, varchar, text, timestamp, jsonb, boolean, index, uniqueIndex } from 'drizzle-orm/pg-core'
+import {
+  uuid,
+  varchar,
+  text,
+  timestamp,
+  jsonb,
+  boolean,
+  index,
+  uniqueIndex,
+  pgTable,
+  integer,
+} from 'drizzle-orm/pg-core'
+import { SYNC_CODES, SYNC_STATUSES, ENTITY_STATUSES } from '@/config/constants.js'
+import { OXE_LOG_LEVELS, OXE_OPERATIONS } from '@/actions/openxeco/constants.js'
 
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -40,9 +53,9 @@ export const entities = pgTable(
     entityDepartment: varchar('entity_department', { length: 400 }), // field_entity_department
 
     // Status and workflow
-    status: varchar('status', { length: 50 }).default('draft'), // draft, ready_for_publication, published, rejected
-    moderationState: varchar('moderation_state', { length: 50 }).default('draft'), // ATLAS moderation_state
-    syncStatus: varchar('sync_status', { length: 50 }).default('local'),
+    status: varchar('status', { enum: ENTITY_STATUSES }).default('draft').notNull(), // draft, ready_for_publication, published, rejected
+    syncStatus: varchar('sync_status', { enum: SYNC_STATUSES }).default('pending_push').notNull(),
+    syncCode: varchar('sync_code', { enum: SYNC_CODES }),
 
     // Address (structured) - mandatory fields
     countryCode: varchar('country_code', { length: 2 }), // field_address.country_code *
@@ -88,7 +101,6 @@ export const entities = pgTable(
     // Taxonomy references (foreign keys)
     countryId: uuid('country_id').references(() => taxonomies.id),
     clusterTypeId: uuid('cluster_type_id').references(() => taxonomies.id), // field_cluster_type *
-    organizationTypeId: uuid('organization_type_id').references(() => taxonomies.id),
 
     // System fields
     metadata: jsonb('metadata'),
@@ -99,26 +111,9 @@ export const entities = pgTable(
   (table) => [
     index('entity_atlas_id_idx').on(table.atlasId),
     index('entity_status_idx').on(table.status),
-    index('entity_moderation_state_idx').on(table.moderationState),
     index('entity_sync_status_idx').on(table.syncStatus),
+    index('entity_sync_sync_code_idx').on(table.syncCode),
     index('entity_country_code_idx').on(table.countryCode),
-  ],
-)
-
-export const entityVersions = pgTable(
-  'entity_versions',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    entityId: uuid('entity_id')
-      .notNull()
-      .references(() => entities.id, { onDelete: 'cascade' }),
-    version: varchar('version', { length: 50 }).notNull(),
-    data: jsonb('data').notNull(),
-    createdAt: timestamp('created_at').defaultNow(),
-  },
-  (table) => [
-    index('entity_version_entity_id_idx').on(table.entityId),
-    index('entity_version_created_at_idx').on(table.createdAt),
   ],
 )
 
@@ -244,23 +239,51 @@ export const atlasConfig = pgTable('atlas_config', {
   updatedAt: timestamp('updated_at').defaultNow(),
 })
 
+export const oxeSubmissions = pgTable(
+  'oxe_submissions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sourceUserId: integer('source_user_id').notNull(),
+    answers: jsonb('answers').notNull(),
+    companyName: varchar('company_name', { length: 255 }).notNull(),
+    userEmail: varchar('user_email', { length: 255 }).notNull(),
+    submissionDate: timestamp('submission_date').notNull(),
+    validationStatus: varchar('validation_status', { enum: ['valid', 'invalid'] }).default('invalid'),
+    validationIssues: jsonb('validation_issues'),
+    importStatus: varchar('import_status', { enum: ['imported', 'pending', 'rejected'] })
+      .default('pending')
+      .notNull(),
+    entityId: uuid('entity_id').references(() => entities.id, { onDelete: 'set null' }),
+    lastFetchedAt: timestamp('last_fetched_at').defaultNow(),
+    fetchedBy: uuid('fetched_by').references(() => users.id, { onDelete: 'set null' }),
+    processedBy: uuid('processed_by').references(() => users.id, { onDelete: 'set null' }),
+    processedAt: timestamp('processed_at'),
+    rejectionReason: text('rejection_reason'),
+  },
+  (table) => [
+    uniqueIndex('oxe_candidate_source_user_id_idx').on(table.sourceUserId),
+    index('oxe_candidate_entity_id_idx').on(table.entityId),
+    index('oxe_candidate_last_fetched_at_idx').on(table.lastFetchedAt),
+    index('oxe_candidate_processed_at_idx').on(table.processedAt),
+  ],
+)
+
+export const oxeLogs = pgTable(
+  'oxe_logs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    operation: varchar('operation', { enum: OXE_OPERATIONS }).notNull(),
+    level: varchar('level', { enum: OXE_LOG_LEVELS }).notNull(),
+    message: varchar('message', { length: 255 }).notNull(),
+    details: jsonb('details'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [index('oxe_log_created_at_idx').on(table.createdAt)],
+)
+
 export type User = typeof users.$inferSelect
-export type NewUser = typeof users.$inferInsert
 export type Taxonomy = typeof taxonomies.$inferSelect
-export type NewTaxonomy = typeof taxonomies.$inferInsert
 export type Entity = typeof entities.$inferSelect
-export type NewEntity = typeof entities.$inferInsert
-export type EntityVersion = typeof entityVersions.$inferSelect
-export type NewEntityVersion = typeof entityVersions.$inferInsert
-export type EntityThematicArea = typeof entityThematicAreas.$inferSelect
-export type NewEntityThematicArea = typeof entityThematicAreas.$inferInsert
-export type EntitySector = typeof entitySectors.$inferSelect
-export type NewEntitySector = typeof entitySectors.$inferInsert
-export type EntityTechnology = typeof entityTechnologies.$inferSelect
-export type NewEntityTechnology = typeof entityTechnologies.$inferInsert
-export type EntityUseCase = typeof entityUseCases.$inferSelect
-export type NewEntityUseCase = typeof entityUseCases.$inferInsert
-export type EntityFieldOfActivity = typeof entityFieldsOfActivity.$inferSelect
-export type NewEntityFieldOfActivity = typeof entityFieldsOfActivity.$inferInsert
 export type SyncLog = typeof syncLogs.$inferSelect
-export type NewSyncLog = typeof syncLogs.$inferInsert
+export type OxeSubmission = typeof oxeSubmissions.$inferSelect
+export type OxeLog = typeof oxeLogs.$inferSelect

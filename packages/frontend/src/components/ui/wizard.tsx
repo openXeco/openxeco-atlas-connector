@@ -18,6 +18,7 @@ type WizardProps = {
   handlePreviousAction?: () => void
   handleCancelAction?: () => void
   handleSubmitAction?: () => void
+  submitLabel?: string
   startsFrom?: number
   isPending?: boolean
 }
@@ -35,6 +36,7 @@ export function Wizard({
   handlePreviousAction,
   handleCancelAction,
   handleSubmitAction,
+  submitLabel = 'Save',
   startsFrom = 0,
   isPending = false,
 }: WizardProps) {
@@ -115,7 +117,7 @@ export function Wizard({
           )}
         </div>
         <div className='flex gap-2'>
-          <Button type='button' variant='outline' onClick={onCancel}>
+          <Button type='button' variant='outline' onClick={onCancel} disabled={isPending}>
             Cancel
           </Button>
           {currentStep < steps.length - 1 ? (
@@ -123,11 +125,11 @@ export function Wizard({
               Next
               <ChevronRight className='ml-2 h-4 w-4' />
             </Button>
-          ) : (
+          ) : handleSubmitAction ? (
             <Button type='button' onClick={onNext} disabled={isPending}>
-              {isPending ? 'Saving...' : 'Save'}
+              {isPending ? 'Saving...' : submitLabel}
             </Button>
-          )}
+          ) : null}
         </div>
       </div>
     </div>
