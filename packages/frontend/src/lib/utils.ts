@@ -57,7 +57,6 @@ type FieldKeys<T> = Extract<keyof T, string>
 export type ParseOptions<T extends Record<string, unknown>> = {
   arrays?: FieldKeys<T>[]
   booleans?: FieldKeys<T>[]
-  numbers?: FieldKeys<T>[]
 }
 
 export function parseFormData<T extends Record<string, unknown>>(formData: FormData, options: ParseOptions<T> = {}): T {
@@ -83,10 +82,6 @@ function parseValue<T extends Record<string, unknown>>(
 
   if (options.booleans?.includes(key as FieldKeys<T>)) {
     return value === 'true' || value === 'on'
-  }
-
-  if (options.numbers?.includes(key as FieldKeys<T>)) {
-    return Number(value)
   }
 
   return value

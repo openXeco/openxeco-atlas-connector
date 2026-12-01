@@ -1,7 +1,6 @@
 import type { ExternalApiError } from '@/actions/shared/types.js'
 import type { getOxeSessionManager } from '@/actions/openxeco/utils/openxeco-session.js'
 import type { OxeLog, OxeSubmission } from '@/db/schema.js'
-import type { OXE_LOG_LEVELS, OXE_OPERATIONS } from '@/actions/openxeco/constants.js'
 
 export type OxeCredentials = {
   email: string
@@ -37,8 +36,6 @@ export type OxeSessionManager = ReturnType<typeof getOxeSessionManager>
 export type OxeActionDependencies = {
   oxeSessionManager: OxeSessionManager
 }
-
-export type OxeOperation = (typeof OXE_OPERATIONS)[number]
 
 export type OxeFormQuestion = {
   id: number
@@ -138,8 +135,6 @@ export type OxeFieldMapping = {
   conditionalOn?: string
   conditionalValue?: boolean
 }
-
-export type OxeLogLevel = (typeof OXE_LOG_LEVELS)[number]
 
 export type CheckQuestionsResult = {
   success: boolean

@@ -164,21 +164,6 @@ export type EntityFormData = {
   status?: EntityStatus
 }
 
-export interface EntityListParams {
-  page?: number
-  limit?: number
-  status?: EntityStatus
-  syncStatus?: SyncStatus
-  syncCode?: SyncCode
-  search?: string
-  countryId?: string
-  clusterTypeId?: string
-}
-
-export type EntitySync = Pick<Entity, 'id' | 'atlasId' | 'name' | 'lastSyncedAt' | 'updatedAt' | 'syncStatus'> & {
-  atlasUpdatedAt?: Date | null
-}
-
 export type EntityTaxonomies = {
   countries: Taxonomy[]
   clusterTypes: Taxonomy[]
@@ -187,15 +172,6 @@ export type EntityTaxonomies = {
   sectors: Taxonomy[]
   technologies: Taxonomy[]
   useCases: Taxonomy[]
-}
-
-// Various
-export interface HealthResponse {
-  status: 'ok' | 'error'
-  timestamp: string
-  services: {
-    database: 'ok' | 'error'
-  }
 }
 
 // UI related types

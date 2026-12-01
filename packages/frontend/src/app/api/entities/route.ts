@@ -6,10 +6,10 @@ import type { Entity } from '@/types'
 import { handleRouteError } from '@/lib/errors'
 import { logger } from '@/lib/logger'
 
-export async function GET(req: NextRequest) {
+export async function GET(_req: NextRequest) {
   try {
     const apiClient = getApiClient()
-    const response = await apiClient.get<{ data: Entity[] }>(`/entities?${req.nextUrl.searchParams.toString()}`, {
+    const response = await apiClient.get<{ data: Entity[] }>('/entities', {
       credentials: 'include',
     })
 

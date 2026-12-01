@@ -107,4 +107,5 @@ export const listQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
   status: z.enum(ENTITY_STATUSES).optional(),
   syncStatus: z.enum(SYNC_STATUSES).optional(),
+  paginate: z.boolean().default(false).optional(),
 })

@@ -8,8 +8,6 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Please insert your password'),
 })
 
-export type LoginFormData = z.infer<typeof loginSchema>
-
 export const entitySchema = z.object({
   // Step 1: Organisation
   nameNational: z.string().min(1, 'National name is required').max(400),

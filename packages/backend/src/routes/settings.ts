@@ -1,16 +1,8 @@
 import type { FastifyInstance } from 'fastify'
-import { z } from 'zod'
 import { db } from '../config/database.js'
 import { requireAdmin } from '../middleware/auth.js'
 import { handleRouteError } from '@/utils/reply-helpers.js'
 import { appActions } from '@/actions/app/index.js'
-
-export const atlasSettingsSchema = z.object({
-  baseUrl: z.string().url('Invalid URL').optional(),
-  apiKey: z.string().optional(),
-  username: z.string().optional(),
-  password: z.string().optional(),
-})
 
 export async function settingsRoutes(fastify: FastifyInstance): Promise<void> {
   const actions = appActions(db, fastify.log)
