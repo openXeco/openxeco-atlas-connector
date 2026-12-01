@@ -1,52 +1,5 @@
+# This file created only a database for local development
 services:
-  frontend:
-    build:
-      context: .
-      dockerfile: packages/frontend/Dockerfile
-      target: development
-    ports:
-      - "3000:3000"
-    volumes:
-      - ./packages/frontend:/app/packages/frontend
-      - /app/packages/frontend/node_modules
-      - /app/packages/frontend/.next
-    environment:
-      - NODE_ENV=development
-      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
-      - BACKEND_INTERNAL_URL=${BACKEND_INTERNAL_URL}
-    depends_on:
-      - backend
-    networks:
-      - atlas-network
-
-  backend:
-    build:
-      context: .
-      dockerfile: packages/backend/Dockerfile
-      target: development
-    ports:
-      - "3001:3001"
-    volumes:
-      - ./packages/backend:/app/packages/backend
-      - /app/packages/backend/node_modules
-    environment:
-      - NODE_ENV=development
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/atlas_connector
-      - JWT_SECRET=${JWT_SECRET}
-      - JWT_EXPIRES_IN=1h
-      - JWT_REFRESH_EXPIRES_IN=7d
-      - ATLAS_BASE_URL=${ATLAS_BASE_URL:-https://dg-cnect-cybersecurity-atlas.acc.dhs.tech.ec.europa.eu/jsonapi}
-      - ATLAS_API_KEY=${ATLAS_API_KEY:-}
-      - ATLAS_USERNAME=${ATLAS_USERNAME:-}
-      - ATLAS_PASSWORD=${ATLAS_PASSWORD:-}
-      - OXE_BASE_URL=${OXE_BASE_URL}
-      - OXE_FORM_ID=${OXE_FORM_ID}
-    depends_on:
-      db:
-        condition: service_healthy
-    networks:
-      - atlas-network
-
   db:
     image: postgres:17-alpine
     ports:

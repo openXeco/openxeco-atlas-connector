@@ -2,7 +2,7 @@ import type { Logger } from '@/types.js'
 import type { Response } from 'undici'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { OxeSession } from '@/actions/openxeco/types.js'
+import type { OxeSession, OxeClientConfig } from '@/actions/openxeco/types.js'
 import { OxeClient } from '@/actions/openxeco/utils/openxeco-client.js'
 import { ExternalApiError } from '@/actions/shared/api-error.js'
 import { request } from '@/actions/shared/api-request.js'
@@ -24,6 +24,12 @@ const credentials = {
   email: 'user@example.test',
   password: 'secret',
 }
+
+const getOxeClient = (overrideConfig?: Partial<OxeClientConfig>) =>
+  new OxeClient(
+    { baseUrl: new URL('https://openxeco.example.test/api/'), origin: 'https://atlas.example.com', ...overrideConfig },
+    logger,
+  )
 
 const response = (body: unknown, setCookies: string[] = []): Response =>
   ({
@@ -55,7 +61,7 @@ describe('OxeClient', () => {
 
   it('sends credentials to the login endpoint', async () => {
     mockLoginResponse({}, ['access_token_cookie=access-token; Path=/'])
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/api/') }, logger)
+    const client = getOxeClient()
 
     await client.login(credentials)
 
@@ -76,14 +82,14 @@ describe('OxeClient', () => {
       'access_token_cookie=access-token; Path=/; HttpOnly',
       'refresh_token_cookie=refresh-token; Path=/; HttpOnly',
     ])
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/') }, logger)
+    const client = getOxeClient()
 
     await expect(client.login(credentials)).resolves.toEqual(session)
   })
 
   it('sends the supplied session tokens in authenticated requests without logging in', async () => {
     requestMock.mockResolvedValueOnce({ id: 1 })
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/') }, logger)
+    const client = getOxeClient()
 
     await client.get(session, '/resource')
 
@@ -91,7 +97,7 @@ describe('OxeClient', () => {
 
     const [url, options] = requestMock.mock.calls[0]
 
-    expect(url.pathname).toBe('/resource')
+    expect(url.pathname).toBe('/api/resource')
     expect(options.fetchOptions).toMatchObject({
       method: 'GET',
       headers: {
@@ -103,7 +109,7 @@ describe('OxeClient', () => {
 
   it('uses each supplied session independently for concurrent requests on the same client', async () => {
     requestMock.mockResolvedValue({ id: 1 })
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/') }, logger)
+    const client = getOxeClient()
     const otherSession = { accessToken: 'other-access', refreshToken: 'other-refresh' }
 
     await Promise.all([client.get(session, '/first'), client.get(otherSession, '/second')])
@@ -121,7 +127,7 @@ describe('OxeClient', () => {
 
   it('serializes false query parameters and omits nullish values', async () => {
     requestMock.mockResolvedValueOnce({ id: 1 })
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/api/') }, logger)
+    const client = getOxeClient()
 
     await client.get(session, '/form/get_form_answers', {
       form_id: 11,
@@ -141,7 +147,7 @@ describe('OxeClient', () => {
 
   it('sends a JSON body in POST requests', async () => {
     requestMock.mockResolvedValueOnce({ id: 42 })
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/') }, logger)
+    const client = getOxeClient({ baseUrl: new URL('https://openxeco.example.test/') })
     const body = { name: 'Resource' }
 
     const result = await client.post<{ id: number }>(session, '/resource', { body })
@@ -159,7 +165,7 @@ describe('OxeClient', () => {
 
   it('forwards the configured timeout and requested retry count', async () => {
     requestMock.mockResolvedValueOnce({ id: 1 })
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/'), timeout: 5000 }, logger)
+    const client = getOxeClient({ timeout: 5000 })
 
     await client.get(session, '/resource', undefined, 3)
 
@@ -171,7 +177,7 @@ describe('OxeClient', () => {
 
   it('maps rejected login credentials to OxeAuthenticationError', async () => {
     requestMock.mockRejectedValueOnce(new ExternalApiError('API Error', 401, []))
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/') }, logger)
+    const client = getOxeClient()
 
     await expect(client.login(credentials)).rejects.toMatchObject({
       name: 'OxeAuthenticationError',
@@ -182,7 +188,7 @@ describe('OxeClient', () => {
   it('maps authenticated API failures to OxeApiError', async () => {
     const errors = [{ detail: 'Form not found' }]
     requestMock.mockRejectedValueOnce(new ExternalApiError('API Error', 422, errors))
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/') }, logger)
+    const client = getOxeClient()
 
     await expect(client.get(session, '/form')).rejects.toMatchObject({
       name: 'OxeApiError',
@@ -193,7 +199,7 @@ describe('OxeClient', () => {
 
   it('rejects a successful login response without an access token', async () => {
     mockLoginResponse({ user_id: 123 })
-    const client = new OxeClient({ baseUrl: new URL('https://openxeco.example.test/') }, logger)
+    const client = getOxeClient()
 
     await expect(client.login(credentials)).rejects.toMatchObject({
       name: 'OxeApiError',

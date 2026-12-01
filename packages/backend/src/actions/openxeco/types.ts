@@ -21,6 +21,7 @@ export type OxeClientConfig = {
   baseUrl: URL
   timeout?: number
   httpsProxy?: string
+  origin: string
 }
 
 export type OxeQueryParams = Record<string, boolean | number | string | null | undefined>

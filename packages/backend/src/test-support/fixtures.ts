@@ -12,6 +12,7 @@ export const getTestEnvironment = (overrides?: Partial<Env>): Env => ({
   ATLAS_API_KEY: 'atlas-api-key',
   OXE_BASE_URL: 'https://openxeco.example.test/api/',
   OXE_FORM_ID: 10,
-  FRONTEND_URL: 'htts://fontend.example.com',
+  FRONTEND_URL: 'htts://frontend.example.com',
+  FRONTEND_PUBLIC_URL: 'htts://frontend.example.com',
   ...overrides,
 })

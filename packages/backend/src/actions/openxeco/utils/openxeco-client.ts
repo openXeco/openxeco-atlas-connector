@@ -40,6 +40,8 @@ export class OxeClient {
         'Content-Type': 'application/json',
         Accept: 'application/json',
         'User-Agent': 'OpenXeco-ATLAS-Connector/1.0',
+        Origin: this.config.origin,
+        Referer: this.config.origin,
       },
       body: JSON.stringify(credentials),
     }

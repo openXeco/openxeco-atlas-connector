@@ -22,6 +22,7 @@ export const envSchema = z.object({
   OXE_FORM_ID: z.preprocess(emptyAsUndefined, z.coerce.number().optional()),
 
   FRONTEND_URL: z.string().url(),
+  FRONTEND_PUBLIC_URL: z.string().url().optional(),
 
   HTTPS_PROXY: z.string().url().optional(),
 })
