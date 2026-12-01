@@ -127,6 +127,8 @@ export class OxeClient {
     let accessToken: string | undefined
     let refreshToken: string | undefined
 
+    console.log('RESPONSE ***', response)
+
     for (const setCookie of response.headers.getSetCookie()) {
       accessToken ??= this._extractCookie(setCookie, 'access_token_cookie')
       refreshToken ??= this._extractCookie(setCookie, 'refresh_token_cookie')
@@ -134,6 +136,7 @@ export class OxeClient {
 
     if (!accessToken) {
       const body = this.loginBodySchema.safeParse(await response.json().catch(() => null))
+      console.log('BODY ***', body)
 
       if (body.success) {
         accessToken = body.data.access_token
