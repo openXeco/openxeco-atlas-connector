@@ -15,7 +15,9 @@ export const OxeReadError = ({
   retrying: boolean
 }) => {
   let description = message
-  if (error?.statusCode === 401) {
+  if (error?.statusCode === 503) {
+    description = error.message
+  } else if (error?.statusCode === 401) {
     description = 'Your connector session could not be authenticated. Please sign in again.'
   } else if (error?.statusCode === 403) {
     description = 'You do not have permission to access this data.'

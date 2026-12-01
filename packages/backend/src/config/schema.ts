@@ -1,5 +1,7 @@
 import z from 'zod'
 
+const emptyAsUndefined = (value: unknown) => (typeof value === 'string' && !value.trim() ? undefined : value)
+
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().default(3001),
@@ -16,8 +18,8 @@ export const envSchema = z.object({
   ATLAS_USERNAME: z.string().optional(),
   ATLAS_PASSWORD: z.string().optional(),
 
-  OXE_BASE_URL: z.string().url(),
-  OXE_FORM_ID: z.coerce.number().default(0),
+  OXE_BASE_URL: z.preprocess(emptyAsUndefined, z.string().url().optional()),
+  OXE_FORM_ID: z.preprocess(emptyAsUndefined, z.coerce.number().optional()),
 
   FRONTEND_URL: z.string().url(),
 

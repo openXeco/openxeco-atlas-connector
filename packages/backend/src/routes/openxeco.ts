@@ -1,11 +1,29 @@
 import type { FastifyInstance } from 'fastify'
 import { oxeActions } from '@/actions/openxeco/index.js'
 import { db } from '@/config/database.js'
+import { config } from '@/config/index.js'
 import { authenticate } from '@/middleware/auth.js'
 import { sendErrorReply, handleRouteError } from '@/utils/reply-helpers.js'
 import { getIdFromRequest } from '@/utils/request-helpers.js'
 
 export async function oxeRoutes(fastify: FastifyInstance): Promise<void> {
+  if (!config.OXE_BASE_URL || config.OXE_FORM_ID === undefined) {
+    for (const url of ['', '/*']) {
+      fastify.route({
+        method: ['GET', 'POST', 'PATCH'],
+        url,
+        schema: { hide: true },
+        preHandler: authenticate,
+        handler: async (_request, reply) =>
+          reply.code(503).send({
+            reason: 'openxeco_not_configured',
+            message: 'openXeco is unavailable. Ask your administrator to configure the openXeco instance and form.',
+          }),
+      })
+    }
+    return
+  }
+
   const actions = oxeActions(db, fastify.log)
 
   fastify.get(

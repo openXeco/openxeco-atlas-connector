@@ -12,6 +12,11 @@ import { entitySchema, loginSchema } from '@/schema'
 import { ApiClientError } from '@/lib/errors'
 import { z } from 'zod'
 
+const isOpenXecoUnconfigured = (
+  error: unknown,
+): error is ApiClientError & { payload: { reason: 'openxeco_not_configured' } } =>
+  error instanceof ApiClientError && error.payload?.reason === 'openxeco_not_configured'
+
 const importFieldIssuesSchema = z.array(
   z.object({ path: z.array(z.union([z.string(), z.number()])), message: z.string() }),
 )
@@ -41,6 +46,9 @@ export const oxeImportDraft = async (
     return { success: true, entityId: result.data.entityId }
   } catch (error) {
     if (error instanceof ApiClientError) {
+      if (isOpenXecoUnconfigured(error)) {
+        return { success: false, error: error.message }
+      }
       if (error.statusCode === 400) {
         const issues = importFieldIssuesSchema.safeParse(error.payload?.issues)
         if (issues.success && issues.data.length) {
@@ -85,6 +93,9 @@ export const oxeImportSelectedSubmissions = async (candidateIds: string[]): Prom
     )
     return { success: true, ...result }
   } catch (error) {
+    if (isOpenXecoUnconfigured(error)) {
+      return { success: false, error: error.message }
+    }
     if (error instanceof ApiClientError && (error.statusCode === 401 || error.statusCode === 403)) {
       return { success: false, error: 'Your connector session could not authorize this import.' }
     }
@@ -115,6 +126,9 @@ export const oxeRejectSubmission = async (
     return { success: true, message: 'Submission rejected.' }
   } catch (error) {
     if (error instanceof ApiClientError) {
+      if (isOpenXecoUnconfigured(error)) {
+        return { success: false, error: error.message }
+      }
       if (error.statusCode === 404) {
         return { success: false, error: 'This submission is no longer available. Return to the submissions list.' }
       }
@@ -154,7 +168,9 @@ export const oxeConnect = async (
     }
   } catch (error) {
     let message = 'Unable to complete the openXeco connection. Please try again.'
-    if (error instanceof ApiClientError && error.payload?.reason === 'invalid_openxeco_credentials') {
+    if (isOpenXecoUnconfigured(error)) {
+      message = error.message
+    } else if (error instanceof ApiClientError && error.payload?.reason === 'invalid_openxeco_credentials') {
       message = 'Invalid email or password. Please try again.'
     } else if (error instanceof ApiClientError && error.statusCode === 502) {
       message = 'Unable to connect to openXeco. Check your email and password or try again later.'
@@ -237,7 +253,10 @@ export const oxeDisconnect = async (_initialState: unknown, _formData: FormData)
       success: true,
       message: 'User successfully disconnected.',
     }
-  } catch (_e) {
+  } catch (error) {
+    if (isOpenXecoUnconfigured(error)) {
+      return { success: false, error: error.message }
+    }
     return {
       success: false,
       error: 'Error logging out.',

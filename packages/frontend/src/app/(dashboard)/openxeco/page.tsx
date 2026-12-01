@@ -38,6 +38,14 @@ function OpenXecoWorkspace() {
     return <>Loading opeXeco...</>
   }
 
+  if (error?.statusCode === 503) {
+    return (
+      <p role='alert' className='text-destructive'>
+        {error.message}
+      </p>
+    )
+  }
+
   return (
     <>
       <div className='mb-8 flex items-center justify-between'>

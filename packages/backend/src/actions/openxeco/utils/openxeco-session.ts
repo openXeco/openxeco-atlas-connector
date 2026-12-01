@@ -63,6 +63,9 @@ export const getOxeSessionManager = ({
   overrideOxeConfig?: OxeClientConfig
 }) => {
   if (!oxeSessionManager) {
+    if (!appConfig.OXE_BASE_URL) {
+      throw new Error('Missing openXeco base URL.')
+    }
     const config: OxeClientConfig = {
       baseUrl: new URL(appConfig.OXE_BASE_URL),
       httpsProxy: appConfig.HTTPS_PROXY,
