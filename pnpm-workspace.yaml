@@ -17,3 +17,8 @@ minimumReleaseAgeExclude:
   - "@biomejs/cli-win32-x64@2.5.5"
   - fastify@5.12.1 || 5.12.8
   - "@fastify/cors@11.4.0"
+  - lucide-react@1.85.0
+
+permissions:
+  drizzle-kit:
+    skills: false
