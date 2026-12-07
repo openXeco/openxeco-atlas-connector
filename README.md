@@ -1,6 +1,6 @@
 # openXeco ATLAS Connector
 
-Current version: `1.0.0`
+Current version: [1.0.0 release notes](docs/releases/1.0.0.md)
 
 The openXeco ATLAS Connector helps manage cybersecurity cluster registrations for ECCC membership. Users can create
 registrations directly or import openXeco form submissions as drafts, then synchronize registrations with the
