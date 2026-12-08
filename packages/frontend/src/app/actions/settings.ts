@@ -22,11 +22,11 @@ export async function updateGeneralSettings(
     }
   }
 
-  // TODO temporary (update when there will be more settings)
   if (!parsed.data?.country) {
     return {
       success: true,
       message: 'Settings saved.',
+      country: parsed.data?.country,
     }
   }
 

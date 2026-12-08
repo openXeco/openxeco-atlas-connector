@@ -9,8 +9,13 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: 'border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80',
+        info: 'bg-purple-500/10 text-gray-700 hover:bg-purple-500/20',
+        success: 'bg-green-500/10 text-green-700 hover:bg-green-500/20',
+        warn: 'bg-yellow-500/10 text-yellow-700 hover:bg-yellow-500/20',
+        danger: 'border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80',
         secondary: 'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        destructive: 'border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80',
+        primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/80',
+        muted: 'border-transparent bg-muted text-muted-foreground hover:bg-muted/80',
         outline: 'text-foreground',
       },
     },
@@ -23,7 +28,7 @@ const badgeVariants = cva(
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
 
 function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />
+  return <div className={cn('max-w-max', badgeVariants({ variant }), className)} {...props} />
 }
 
 export { Badge, badgeVariants }
