@@ -8,9 +8,18 @@ import {
   type Entity,
 } from '@/db/schema.js'
 import { eq } from 'drizzle-orm'
-import { validateEntity, prepareEntity, saveTaxonomy } from '@/actions/entities/common.js'
+import { prepareEntity, saveTaxonomy } from '@/actions/entities/common.js'
+import { createOrUpdateEntitySchema } from '@/actions/entities/constants.js'
 import type { ActionArgsWithDb, ActionResult } from '@/types.js'
 import { z } from 'zod'
+
+const updateEntitySchema = createOrUpdateEntitySchema.superRefine((body, ctx) => {
+  for (const field of ['thematicAreaIds', 'sectorIds', 'technologyIds', 'useCaseIds'] as const) {
+    if (body[field] === undefined) {
+      ctx.addIssue({ code: 'custom', path: [field], message: 'Required on update. Send [] to clear this group.' })
+    }
+  }
+})
 
 export const updateEntity = async ({
   data,
@@ -19,7 +28,7 @@ export const updateEntity = async ({
   logger,
 }: ActionArgsWithDb<unknown>): Promise<ActionResult<Entity>> => {
   try {
-    const body = validateEntity(data)
+    const body = updateEntitySchema.parse(data)
 
     if (!id) {
       return {
@@ -51,7 +60,6 @@ export const updateEntity = async ({
         .where(eq(entities.id, id))
         .returning()
 
-      // We expect the client providing all the taxonomies so we delete them before saving the new ones
       await Promise.all([
         tx.delete(entityThematicAreas).where(eq(entityThematicAreas.entityId, id)),
         tx.delete(entitySectors).where(eq(entitySectors.entityId, id)),

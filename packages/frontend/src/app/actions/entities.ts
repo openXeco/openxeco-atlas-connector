@@ -84,12 +84,19 @@ export async function updateEntity(
 
   try {
     const apiClient = getApiClient()
-    await apiClient.put(`/entities/${id}`, parsed.data, { credentials: 'include' })
+    const entity = {
+      ...parsed.data,
+      thematicAreaIds: parsed.data.thematicAreaIds ?? [],
+      sectorIds: parsed.data.sectorIds ?? [],
+      technologyIds: parsed.data.technologyIds ?? [],
+      useCaseIds: parsed.data.useCaseIds ?? [],
+    }
+    await apiClient.put(`/entities/${id}`, entity, { credentials: 'include' })
 
     return {
       success: true,
       message: 'Entity successfully updated.',
-      entity: parsed.data,
+      entity,
     }
   } catch (e) {
     return {

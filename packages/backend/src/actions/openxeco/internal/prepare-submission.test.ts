@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { prepareSubmission } from './prepare-submission.js'
+import { requiredEntityTaxonomies } from '@/actions/atlas/test-support/fixtures.js'
 import type { OxeFormAnswer } from '@/actions/openxeco/types.js'
 
 const answer = (form_question_id: number, value: string, overrides: Partial<OxeFormAnswer> = {}): OxeFormAnswer => ({
@@ -22,6 +23,8 @@ const references = new Map([
   [6, 'EXTRA'],
   [7, 'FORM-ECCC-001-Q104'],
   [8, 'FORM-ECCC-001-Q302'],
+  [9, 'FORM-ECCC-001-Q102'],
+  [10, 'FORM-ECCC-001-Q301'],
 ])
 
 const complete = () => [
@@ -30,6 +33,8 @@ const complete = () => [
   answer(3, 'English name'),
   answer(7, 'Luxembourg'),
   answer(8, 'Security research'),
+  answer(9, 'Luxembourg'),
+  answer(10, 'Research'),
 ]
 
 const prepare = (rawAnswers: unknown[], getUserEmail = vi.fn().mockResolvedValue('user@example.com')) =>
@@ -37,7 +42,7 @@ const prepare = (rawAnswers: unknown[], getUserEmail = vi.fn().mockResolvedValue
     sourceUserId: 7,
     rawAnswers,
     references,
-    taxonomies: [],
+    taxonomies: requiredEntityTaxonomies,
     fetchedBy: '00000000-0000-4000-8000-000000000007',
     fetchedAt: new Date('2026-11-06'),
     getUserEmail,

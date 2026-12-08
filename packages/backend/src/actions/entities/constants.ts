@@ -50,15 +50,15 @@ export const baseEntitySchema = z.object({
   formCompletionConfirmed: z.boolean().optional(), // Final submission confirmation
 
   // Taxonomy references
-  countryId: z.string().uuid().optional(),
+  countryId: z.string().uuid('Select a valid country').default(''),
   clusterTypeId: z.string().uuid().optional(), // field_cluster_type *
 
-  // JRC Taxonomy relationships (at least one dimension required)
+  // JRC Taxonomy relationships
   thematicAreaIds: z.array(z.string().uuid()).optional(), // Knowledge domains
   sectorIds: z.array(z.string().uuid()).optional(),
   technologyIds: z.array(z.string().uuid()).optional(),
   useCaseIds: z.array(z.string().uuid()).optional(),
-  fieldsOfActivityIds: z.array(z.string().uuid()).optional(), // Article 8(3) expertise *
+  fieldsOfActivityIds: z.array(z.string().uuid()).min(1, 'Select at least one field of activity').default([]),
 
   // Workflow
   status: z.enum(['draft', 'ready_for_publication', 'to_be_rejected']).optional(),

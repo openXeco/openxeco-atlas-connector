@@ -54,3 +54,18 @@ export const makeTaxonomy = (overrides: Partial<Taxonomy> = {}): Taxonomy => ({
   lastSyncedAt: null,
   ...overrides,
 })
+
+export const requiredEntityTaxonomies = [
+  makeTaxonomy({
+    id: '00000000-0000-4000-8000-000000000001',
+    atlasId: 'lu',
+    taxonomyType: 'country',
+    name: 'Luxembourg',
+  }),
+  makeTaxonomy({
+    id: '00000000-0000-4000-8000-000000000002',
+    atlasId: 'research',
+    taxonomyType: 'fields_of_activity',
+    name: 'Research',
+  }),
+]

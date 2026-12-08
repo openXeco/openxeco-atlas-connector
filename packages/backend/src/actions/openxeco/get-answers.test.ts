@@ -5,6 +5,7 @@ import { oxeGetAnswers } from './get-answers.js'
 import { oxeSubmissions, taxonomies } from '@/db/schema.js'
 import type { DB } from '@/types.js'
 import { makeLogger } from '@/actions/atlas/test-support/fakes.js'
+import { requiredEntityTaxonomies } from '@/actions/atlas/test-support/fixtures.js'
 
 const mocks = vi.hoisted(() => ({
   getAnswers: vi.fn(),
@@ -76,7 +77,7 @@ const makeDatabase = (initial: Row[], beforeTransaction?: (rows: Row[]) => void)
           return rows.map((row) => ({ ...row }))
         }
         if (table === taxonomies) {
-          return []
+          return requiredEntityTaxonomies
         }
         throw new Error('Unexpected table')
       },
@@ -91,6 +92,8 @@ const answers = (user_id: number, confirmed = 'true') => [
   { id: 3, form_question_id: 3, user_id, value: 'Company EN', last_date: '2026-11-01', sys_date: '2026-11-01' },
   { id: 4, form_question_id: 4, user_id, value: 'Luxembourg', last_date: '2026-11-01', sys_date: '2026-11-01' },
   { id: 5, form_question_id: 5, user_id, value: 'Security research', last_date: '2026-11-01', sys_date: '2026-11-01' },
+  { id: 6, form_question_id: 6, user_id, value: 'Luxembourg', last_date: '2026-11-01', sys_date: '2026-11-01' },
+  { id: 7, form_question_id: 7, user_id, value: 'Research', last_date: '2026-11-01', sys_date: '2026-11-01' },
 ]
 const logger = makeLogger().logger
 beforeEach(() => {
@@ -101,6 +104,8 @@ beforeEach(() => {
     { id: 3, reference: 'FORM-ECCC-001-Q101.b' },
     { id: 4, reference: 'FORM-ECCC-001-Q104' },
     { id: 5, reference: 'FORM-ECCC-001-Q302' },
+    { id: 6, reference: 'FORM-ECCC-001-Q102' },
+    { id: 7, reference: 'FORM-ECCC-001-Q301' },
   ])
   mocks.getUser.mockResolvedValue({ email: 'user@example.com' })
 })
