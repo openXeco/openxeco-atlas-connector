@@ -80,8 +80,8 @@ export const UsersTab = () => {
             </div>
           </div>
         </CardHeader>
-        {error && <Message message={error} success={false} duration={99} />}
-        {message && <Message message={message} success={true} duration={5} />}
+        {error && <Message message={error} success={false} durationSec={99} />}
+        {message && <Message message={message} success={true} durationSec={5} />}
         <CardContent>
           <Table>
             <TableHeader>

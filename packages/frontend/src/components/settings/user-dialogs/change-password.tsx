@@ -45,7 +45,7 @@ export const ChangePasswordDialog = ({ open, user, onOpenChangeAction, onSuccess
 
           <input type={'hidden'} name={'id'} defaultValue={user?.id} />
 
-          {error && <Message message={error} success={false} duration={99} />}
+          {error && <Message message={error} success={false} durationSec={99} />}
 
           <div className='grid py-4'>
             <Label className={'flex flex-col gap-2'}>

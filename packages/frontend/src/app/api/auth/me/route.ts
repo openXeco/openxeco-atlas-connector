@@ -1,4 +1,5 @@
 import { getApiClient } from '@/lib/api-client'
+import { ApiClientError } from '@/lib/errors'
 import { NextResponse } from 'next/server'
 import { logger } from '@/lib/logger'
 import { getSessionManager } from '@/lib/session'
@@ -17,8 +18,12 @@ export async function GET() {
 
     return NextResponse.json({ data: user })
   } catch (e) {
+    if (e instanceof ApiClientError && e.statusCode === 401) {
+      await session.destroy()
+      return NextResponse.json({ error: 'Please log in again.' }, { status: 401 })
+    }
+
     logger.error(e)
-    await session.destroy()
-    return NextResponse.json({ error: (e as Error).message }, { status: 401 })
+    return NextResponse.json({ error: 'Unable to check your session. Please try again.' }, { status: 503 })
   }
 }

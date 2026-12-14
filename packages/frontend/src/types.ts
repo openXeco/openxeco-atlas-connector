@@ -1,4 +1,6 @@
 // Auth
+import type { ENTITY_STATUSES, SYNC_CODES, SYNC_STATUSES } from '@/lib/constants'
+
 export interface ApiClientOptions extends RequestInit {
   params?: Record<string, string>
   accessToken?: string
@@ -19,20 +21,13 @@ export interface User {
 
 // ATLAS
 export type TaxonomyType =
-  | 'activities_of_interest'
   | 'applications_and_technologies'
   | 'cluster_thematic_area'
   | 'cluster_type'
   | 'country'
-  | 'cybersecurity_research_projects'
-  | 'european_cybersecurity_competenc'
   | 'fields_of_activity'
-  | 'funding_sources'
-  | 'initiatives'
   | 'languages'
-  | 'legal_status'
   | 'nationality'
-  | 'position_category'
   | 'sectors'
   | 'technologies'
   | 'use_cases'
@@ -56,15 +51,24 @@ export interface Taxonomy {
   lastSyncedAt: string
 }
 
-export type EntityStatus = 'draft' | 'ready_for_publication' | 'published' | 'to_be_rejected' | 'rejected'
-export type SyncStatus = 'local' | 'synced' | 'pending_push' | 'failed' | 'conflict'
+export type EntityStatus = (typeof ENTITY_STATUSES)[number]
+export type SyncStatus = (typeof SYNC_STATUSES)[number]
+export type SyncCode = (typeof SYNC_CODES)[number]
+
 export type SyncRecap = {
   total: number
-  local: number
-  synced: number
-  conflict: number
-  failed: number
-  pendingPush: number
+  moderation: Record<EntityStatus, number>
+  sync: Record<SyncStatus, number>
+}
+
+export interface SyncLog {
+  id: string
+  entityType: string
+  entityId: string | null
+  operation: string
+  status: string
+  details: unknown
+  createdAt: string | null
 }
 
 export interface Entity {
@@ -74,8 +78,8 @@ export interface Entity {
   nameNational: string | null
   entityDepartment: string | null
   status: EntityStatus
-  moderationState: EntityStatus | null
   syncStatus: SyncStatus
+  syncCode: SyncCode | null
   countryCode: string | null
   city: string | null
   streetAddress: string | null
@@ -84,10 +88,7 @@ export interface Entity {
   registrationNumber: string | null
   countryId: string | null
   clusterTypeId: string | null
-  organizationTypeId: string | null
   website: string | null
-  latitude: string | null
-  longitude: string | null
   isHeadquarter: boolean | null
   headquarterInfo: string | null
   hasSubsidiaries: boolean | null
@@ -122,14 +123,6 @@ export interface Entity {
   fieldsOfActivity?: Array<Taxonomy>
 }
 
-export interface EntityVersion {
-  id: string
-  entityId: string
-  version: string
-  data: unknown
-  createdAt: Date
-}
-
 export type EntityFormData = {
   name: string
   nameNational?: string
@@ -138,14 +131,10 @@ export type EntityFormData = {
   countryCode?: string
   city?: string
   streetAddress?: string
-  postalCode?: string
   email?: string
   phone?: string
   registrationNumber?: string
-  logoUrl?: string
   website?: string
-  latitude?: number
-  longitude?: number
   isHeadquarter?: boolean
   headquarterInfo?: string
   hasSubsidiaries?: boolean
@@ -172,17 +161,7 @@ export type EntityFormData = {
   technologyIds?: string[]
   useCaseIds?: string[]
   fieldsOfActivityIds?: string[]
-  moderationState?: EntityStatus
-}
-
-export interface EntityListParams {
-  page?: number
-  limit?: number
   status?: EntityStatus
-  syncStatus?: SyncStatus
-  search?: string
-  countryId?: string
-  clusterTypeId?: string
 }
 
 export type EntityTaxonomies = {
@@ -195,15 +174,6 @@ export type EntityTaxonomies = {
   useCases: Taxonomy[]
 }
 
-// Various
-export interface HealthResponse {
-  status: 'ok' | 'error'
-  timestamp: string
-  services: {
-    database: 'ok' | 'error'
-  }
-}
-
 // UI related types
 export type ActionState = { success: true; message: string } | { success: false; error: string }
 export type ActionStateWithErrors =
@@ -213,4 +183,125 @@ export type ActionStateWithErrors =
 // App
 export type GeneralSettings = {
   country?: string
+}
+
+export type CheckConflictsState =
+  | { success: true; message: string; data: Record<string, unknown> }
+  | { success: false; error: string }
+
+export type OxeConnectionStatusResponse = {
+  success: boolean
+  data: {
+    connected: boolean
+    email: string | null
+  }
+}
+
+export type OxeLog = {
+  id: string
+  operation: 'connect' | 'check-questions' | 'check-submissions' | 'import' | 'import-multiple' | 'reject'
+  level: 'info' | 'warn' | 'error' | 'success'
+  message: string
+  details: Record<string, unknown> | OxeQuestionsResult
+  createdAt: string
+}
+
+export type OxeQuestionsResult = {
+  success: boolean
+  total: number
+  missing: string[]
+  removed: string[]
+  taxonomies: {
+    questionRef: string
+    taxonomyType: string | null
+    success: boolean
+    total: number
+    missing: string[]
+    removed: string[]
+    ambiguous: string[]
+    error?: string
+  }[]
+}
+
+export type OxeSubmissionsResult = {
+  inserted: number
+  updated: number
+  valid: number
+  invalid: number
+  skippedProcessed: number
+  skippedIncomplete: number
+  removedIncomplete: number
+  removed: number
+  failed: number
+  failures: { sourceUserId: number; reason: string }[]
+}
+
+// Field Mapping Types
+export type OxeFieldType = 'string' | 'boolean' | 'taxonomy_single' | 'taxonomy_multi' | 'conditional_string'
+
+export type OxeLocalQuestion = {
+  label: string
+  questionRef: string
+  entityField: string
+  fieldType: OxeFieldType
+  taxonomyType?: string
+  taxonomyParentAtlasId?: string
+  conditionalOn?: string
+  conditionalValue?: boolean
+  children?: OxeLocalQuestion[]
+}
+
+export type OxeValidationIssue = {
+  field: string
+  message: string
+  code: string
+  questionRef?: string
+  questionRefs?: string[]
+  relatedQuestionRefs?: string[]
+}
+
+export type OxeAnswer = {
+  form_question_id: number
+  id: number
+  questionRef: string | null
+  value: string
+  field: string | null
+}
+
+export type OxeSubmission = {
+  id: string
+  sourceUserId: number
+  companyName: string
+  userEmail: string
+  answers: OxeAnswer[]
+  importStatus: 'imported' | 'pending' | 'rejected'
+  entityId?: string | null
+  entity?: {
+    id: string
+    name: string
+  }
+  validationStatus: 'valid' | 'invalid'
+  validationIssues?: {
+    errors: OxeValidationIssue[]
+    warnings: OxeValidationIssue[]
+  }
+  submissionDate: string
+  fetchedBy: string
+  lastFetchedAt: string
+  fetchedByUser?: {
+    id: string
+    email: string
+  }
+  processedByUser?: {
+    id: string
+    email: string
+  }
+  processedAt: string | null
+  processedBy: string | null
+  processedByEmail?: string | null
+  rejectionReason: string | null
+}
+
+export type OxeSubmissionDetail = OxeSubmission & {
+  prefill: Partial<Omit<EntityFormData, 'status'>> & { status: 'draft' }
 }

@@ -23,9 +23,6 @@ export default async function SettingsPage() {
           <TabsTrigger value='general' disabled={false}>
             General
           </TabsTrigger>
-          <TabsTrigger value='atlas' disabled={true}>
-            ATLAS API
-          </TabsTrigger>
         </TabsList>
 
         <TabsContent value='users'>
@@ -34,10 +31,6 @@ export default async function SettingsPage() {
 
         <TabsContent value='general'>
           <GeneralTab />
-        </TabsContent>
-
-        <TabsContent value='atlas'>
-          <>Coming soon...</>
         </TabsContent>
       </Tabs>
     </>

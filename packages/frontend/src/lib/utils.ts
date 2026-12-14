@@ -25,12 +25,38 @@ export function formatDate(dateString: string, full = false) {
       })
 }
 
+export function formatRelativeDate(dateString: string, now = new Date()) {
+  const date = new Date(dateString)
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Date unavailable'
+  }
+
+  const time = date.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  })
+  const yesterday = new Date(now)
+  yesterday.setDate(yesterday.getDate() - 1)
+
+  if (date.toDateString() === now.toDateString()) {
+    return `Today at ${time}`
+  }
+
+  if (date.toDateString() === yesterday.toDateString()) {
+    return `Yesterday at ${time}`
+  }
+
+  return `${formatDate(dateString)} at ${time}`
+}
+
 type FieldKeys<T> = Extract<keyof T, string>
 
 export type ParseOptions<T extends Record<string, unknown>> = {
   arrays?: FieldKeys<T>[]
   booleans?: FieldKeys<T>[]
-  numbers?: FieldKeys<T>[]
 }
 
 export function parseFormData<T extends Record<string, unknown>>(formData: FormData, options: ParseOptions<T> = {}): T {
@@ -50,14 +76,12 @@ function parseValue<T extends Record<string, unknown>>(
   value: FormDataEntryValue,
   options: ParseOptions<T>,
 ) {
-  if (value instanceof File) return value
+  if (value instanceof File) {
+    return value
+  }
 
   if (options.booleans?.includes(key as FieldKeys<T>)) {
     return value === 'true' || value === 'on'
-  }
-
-  if (options.numbers?.includes(key as FieldKeys<T>)) {
-    return Number(value)
   }
 
   return value
@@ -100,3 +124,21 @@ function setDeep<T extends Record<string, unknown>>(
     }
   })
 }
+
+export const asRecord = (value: unknown): Record<string, unknown> => {
+  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+    return value as Record<string, unknown>
+  }
+  return {}
+}
+
+export const asText = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
+
+export const fieldLabel = (field: string) =>
+  field
+    .replace(/^\/data\/(attributes|relationships)\//, '')
+    .replace(/~1/g, '/')
+    .replace(/~0/g, '~')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/[_-]/g, ' ')
+    .replace(/^./, (letter) => letter.toUpperCase())

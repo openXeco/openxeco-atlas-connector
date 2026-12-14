@@ -1,6 +1,6 @@
 # ---- Base ----
-FROM node:22.23.4-alpine3.24@sha256:025b8e975a61d94e33abeafaad1255ef44e4898cf1a1b6446860009c72e6d284 AS base
-RUN corepack enable && corepack prepare pnpm@10.28.1 --activate
+FROM node:24-alpine AS base
+RUN npm install -g pnpm
 WORKDIR /app
 
 # ---- Development ----
@@ -36,18 +36,22 @@ COPY packages/frontend/package.json ./packages/frontend/
 RUN pnpm install --frozen-lockfile --filter @openxeco/atlas-connector-backend... --prod
 
 # ---- Production ----
-FROM node:22.23.4-alpine3.24@sha256:025b8e975a61d94e33abeafaad1255ef44e4898cf1a1b6446860009c72e6d284 AS production
+FROM node:24-alpine AS production
 WORKDIR /app/packages/backend
 ENV NODE_ENV=production
 
-COPY --from=prod-deps /app/node_modules /app/node_modules
-COPY --from=prod-deps /app/packages/backend/node_modules ./node_modules
-COPY --from=builder /app/packages/backend/dist ./dist
-COPY --from=builder /app/packages/backend/package.json ./package.json
+RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nodeapp
+
+COPY --from=prod-deps --chown=nodeapp:nodejs /app/node_modules /app/node_modules
+COPY --from=prod-deps --chown=nodeapp:nodejs /app/packages/backend/node_modules ./node_modules
+COPY --from=builder --chown=nodeapp:nodejs /app/packages/backend/dist ./dist
+COPY --from=builder --chown=nodeapp:nodejs /app/packages/backend/package.json ./package.json
 
 # Include migration files for drizzle-kit migrate
-COPY --from=builder /app/packages/backend/drizzle.config.ts ./drizzle.config.ts
-COPY --from=builder /app/packages/backend/src/db/migrations ./src/db/migrations
+COPY --from=builder --chown=nodeapp:nodejs /app/packages/backend/drizzle.config.ts ./drizzle.config.ts
+COPY --from=builder --chown=nodeapp:nodejs /app/packages/backend/src/db/migrations ./src/db/migrations
+
+USER nodeapp
 
 EXPOSE 3001
 

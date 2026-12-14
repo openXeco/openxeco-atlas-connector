@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hashPassword, verifyPassword } from './password.js'
+import { verifyPassword, hashPassword } from '@/utils/password.js'
 
 describe('password hashing on the deployed Node runtime', () => {
   it('accepts the original password and rejects a different password', async () => {

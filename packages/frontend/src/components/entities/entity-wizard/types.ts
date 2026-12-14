@@ -5,6 +5,7 @@ export type Step = 'organisation' | 'contact' | 'expertise' | 'confirmation'
 
 export type CardProps = {
   useFormParams: UseFormReturn<EntityFormData>
+  reviewIssue?: (field: keyof EntityFormData) => string | undefined
 } & EntityTaxonomies
 
 export type ManageEntityState = {
